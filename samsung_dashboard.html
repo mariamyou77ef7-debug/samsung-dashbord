@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Samsung Electronics — Executive Sales BI Dashboard (2025–2026)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Plotly.js for interactive BI visualizations -->
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            samsung: {
+              navy: '#070D1F',
+              panel: '#0E1730',
+              card: '#132042',
+              blue: '#2563EB',
+              royal: '#1D4ED8',
+              cyan: '#06B6D4',
+              emerald: '#10B981',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background: radial-gradient(circle at 12% 8%, #132554 0%, #070D1F 52%, #040814 100%);
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #070D1F; }
+    ::-webkit-scrollbar-thumb { background: #1E3A8A; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3B82F6; }
+
+    .glass-card {
+      background: rgba(19, 32, 66, 0.72);
+      border: 1px solid rgba(96, 165, 250, 0.22);
+      backdrop-filter: blur(12px);
+    }
+
+    .filter-pill {
+      transition: all 0.16s ease;
+      user-select: none;
+    }
+    .filter-pill.active {
+      background: linear-gradient(135deg, #2563EB, #1D4ED8);
+      border-color: #60A5FA;
+      color: #FFFFFF;
+      box-shadow: 0 0 14px rgba(37, 99, 235, 0.42);
+    }
+    .filter-pill:not(.active) {
+      background: rgba(15, 23, 42, 0.75);
+      border-color: rgba(148, 163, 184, 0.24);
+      color: #94A3B8;
+    }
+    .filter-pill:not(.active):hover {
+      border-color: #60A5FA;
+      color: #F8FAFC;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- Toast Notification Banner (No alert() used) -->
+  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 rounded-xl border border-emerald-400/40 bg-slate-900/95 px-4 py-3 text-sm font-medium text-emerald-200 shadow-2xl backdrop-blur-md">
+    <span id="toast-icon">✅</span>
+    <span id="toast-text">Action completed</span>
+  </div>
+
+  <!-- Executive README & Recommendations Modal -->
+  <div id="readme-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="glass-card relative max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-2xl p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b border-blue-400/20 pb-4">
+        <div>
+          <span class="inline-block rounded-full bg-blue-500/20 px-3 py-1 text-xs font-bold tracking-wider text-blue-300 uppercase">Assignment 3 • Deliverable Brief</span>
+          <h2 class="mt-2 text-xl sm:text-2xl font-extrabold text-white">Samsung Electronics — Executive BI Report &amp; Strategy</h2>
+        </div>
+        <button onclick="toggleReadmeModal(false)" class="rounded-xl border border-slate-600/50 bg-slate-800/80 px-3 py-2 text-sm font-semibold text-slate-300 hover:border-blue-400 hover:text-white">✕ Close</button>
+      </div>
+
+      <div class="mt-5 space-y-5 text-sm leading-relaxed text-slate-300">
+        <div class="rounded-xl border border-blue-500/30 bg-blue-950/35 p-4">
+          <h3 class="font-bold text-white text-base mb-1">🧊 OLAP &amp; Decision Intelligence Architecture</h3>
+          <p>
+            This executive cockpit implements multidimensional <strong>OLAP Slicing &amp; Dicing</strong> across 4 business dimensions
+            (<strong>Fiscal Year × Global Region × Product Line × Sales Channel</strong>) over 42 global Samsung sales cohorts (2025–2026).
+            Every filter click dynamically recomputes KPI deltas, OLS regression ROAS trendlines, hierarchical drill-downs, and automated anomaly alerts.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="font-bold text-white text-base mb-3">💡 3 Actionable Executive Recommendations</h3>
+          <div class="grid gap-3 sm:grid-cols-3">
+            <div class="rounded-xl border border-emerald-500/30 bg-emerald-950/25 p-4">
+              <div class="text-xs font-bold text-emerald-400 uppercase mb-1">1. High-Margin Growth</div>
+              <h4 class="font-bold text-white mb-1">Scale Foldables &amp; S-Series Online</h4>
+              <p class="text-xs text-slate-300">Galaxy Z Foldables (35.8% avg margin) and Galaxy S Flagships (33.1% margin) generate the highest ROAS (~12x–14x) in Direct Online channels across Asia-Pacific and North America.</p>
+            </div>
+            <div class="rounded-xl border border-amber-500/30 bg-amber-950/25 p-4">
+              <div class="text-xs font-bold text-amber-400 uppercase mb-1">2. CSAT Risk Mitigation</div>
+              <h4 class="font-bold text-white mb-1">Audit Latin America Fulfillment</h4>
+              <p class="text-xs text-slate-300">Latin America Home Appliances &amp; Galaxy A Mid-Range dipped below 3.90 CSAT with 18% margins. Upgrading regional spare-parts logistics and warranty SLAs will protect repeat share.</p>
+            </div>
+            <div class="rounded-xl border border-cyan-500/30 bg-cyan-950/25 p-4">
+              <div class="text-xs font-bold text-cyan-400 uppercase mb-1">3. Channel Mix Optimization</div>
+              <h4 class="font-bold text-white mb-1">Expand Carrier Trade-In Bundles</h4>
+              <p class="text-xs text-slate-300">Carrier/Retail financing in North America &amp; Europe sustains flagship ASP above $980 while insulating unit volume against mid-cycle seasonality.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-700/70 bg-slate-900/70 p-4">
+          <h3 class="font-bold text-white text-sm mb-2">🚀 GitHub Pages / Cloud Deployment Checklist</h3>
+          <ul class="list-disc pl-5 space-y-1 text-xs text-slate-300">
+            <li>Self-contained single-file architecture (zero hardcoded local paths, responsive across mobile, tablet, and desktop).</li>
+            <li>Interactive CSV export downloads the exact filtered OLAP slice for downstream auditing.</li>
+            <li>Ready for 1-click hosting on <strong>GitHub Pages</strong> (<code>index.html</code>) or portfolio showcase.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Layout Wrapper -->
+  <div class="flex min-h-screen flex-col lg:flex-row">
+
+    <!-- ==================== LEFT OLAP SIDEBAR ==================== -->
+    <aside class="w-full lg:w-80 xl:w-88 shrink-0 border-b lg:border-b-0 lg:border-r border-blue-500/20 bg-slate-950/85 p-5 backdrop-blur-xl">
+      <!-- Brand Header -->
+      <div class="flex items-center justify-between lg:justify-start gap-3 pb-4 border-b border-blue-500/20">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 font-extrabold text-white shadow-lg shadow-blue-600/30">
+            S
+          </div>
+          <div>
+            <div class="text-xs font-extrabold tracking-widest text-blue-400 uppercase">SAMSUNG BI</div>
+            <div class="text-sm font-bold text-white">OLAP Slice &amp; Dice</div>
+          </div>
+        </div>
+        <button onclick="resetAllFilters()" class="lg:hidden rounded-xl border border-blue-400/40 bg-blue-600/20 px-3 py-2 text-xs font-bold text-blue-200 hover:bg-blue-600 hover:text-white">
+          ↺ Reset
+        </button>
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="mt-5 space-y-5">
+        <!-- Filter 1: Fiscal Year -->
+        <div>
+          <div class="mb-2 flex items-center justify-between">
+            <span class="text-xs font-bold tracking-wider text-slate-300 uppercase">1. Fiscal Year</span>
+            <button onclick="selectAllInGroup('year')" class="text-[11px] font-semibold text-blue-400 hover:text-blue-300">Select All</button>
+          </div>
+          <div id="filter-year" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Filter 2: Global Region -->
+        <div>
+          <div class="mb-2 flex items-center justify-between">
+            <span class="text-xs font-bold tracking-wider text-slate-300 uppercase">2. Global Region</span>
+            <button onclick="selectAllInGroup('region')" class="text-[11px] font-semibold text-blue-400 hover:text-blue-300">Select All</button>
+          </div>
+          <div id="filter-region" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Filter 3: Product Line -->
+        <div>
+          <div class="mb-2 flex items-center justify-between">
+            <span class="text-xs font-bold tracking-wider text-slate-300 uppercase">3. Product Line</span>
+            <button onclick="selectAllInGroup('product')" class="text-[11px] font-semibold text-blue-400 hover:text-blue-300">Select All</button>
+          </div>
+          <div id="filter-product" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Filter 4: Sales Channel -->
+        <div>
+          <div class="mb-2 flex items-center justify-between">
+            <span class="text-xs font-bold tracking-wider text-slate-300 uppercase">4. Sales Channel</span>
+            <button onclick="selectAllInGroup('channel')" class="text-[11px] font-semibold text-blue-400 hover:text-blue-300">Select All</button>
+          </div>
+          <div id="filter-channel" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Sidebar Actions -->
+        <div class="pt-3 border-t border-blue-500/20 space-y-2.5">
+          <button onclick="resetAllFilters()" class="w-full rounded-xl border border-blue-400/40 bg-blue-600/20 px-4 py-2.5 text-xs font-bold text-blue-200 transition hover:bg-blue-600 hover:text-white">
+            ↺ Reset All OLAP Filters
+          </button>
+          <button onclick="downloadFilteredCSV()" class="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:brightness-110">
+            ⬇️ Download Filtered CSV
+          </button>
+          <button onclick="toggleReadmeModal(true)" class="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-4 py-2.5 text-xs font-semibold text-slate-300 transition hover:border-cyan-400 hover:text-white">
+            📋 Executive Strategy &amp; README
+          </button>
+        </div>
+
+        <!-- Live Cube Slice Counter -->
+        <div class="rounded-xl border border-blue-500/20 bg-slate-900/70 p-3.5 text-xs text-slate-400">
+          <div class="flex items-center justify-between">
+            <span>Active OLAP Records:</span>
+            <span id="record-counter" class="font-extrabold text-cyan-400">42 / 42</span>
+          </div>
+          <div class="mt-1 text-[11px] text-slate-500">Tap pills above to toggle multi-dimensional sub-cubes.</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN EXECUTIVE DASHBOARD STAGE ==================== -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
+      <!-- Top Executive Header -->
+      <header class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-full bg-blue-600/25 border border-blue-400/40 px-3 py-0.5 text-[11px] font-extrabold tracking-wider text-blue-300 uppercase">BIDM Section 5 • Assignment 3</span>
+            <span class="rounded-full bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">● LIVE OLAP ENGINE</span>
+          </div>
+          <h1 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Samsung Electronics — <span class="bg-gradient-to-r from-blue-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent">Executive Sales BI Dashboard</span>
+          </h1>
+          <p class="mt-1 text-sm text-slate-400">Global Commercial Performance, Profitability, Marketing ROAS &amp; Regional CSAT (2025–2026)</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="toggleReadmeModal(true)" class="rounded-xl border border-blue-400/40 bg-blue-950/60 px-4 py-2.5 text-xs font-bold text-blue-200 hover:bg-blue-600 hover:text-white transition">
+            📑 Strategy Brief
+          </button>
+          <button onclick="downloadFilteredCSV()" class="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-600/30 hover:bg-blue-500 transition">
+            ⬇️ Export CSV
+          </button>
+        </div>
+      </header>
+
+      <!-- Empty Filter Guard Banner (Shown when 0 records match) -->
+      <div id="empty-state-banner" class="hidden rounded-2xl border border-amber-400/50 bg-amber-950/40 p-8 text-center backdrop-blur-md">
+        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/20 text-2xl">⚠️</div>
+        <h2 class="text-lg font-extrabold text-amber-200">Empty OLAP Sub-Cube Selected</h2>
+        <p class="mx-auto mt-1 max-w-md text-sm text-amber-100/80">
+          No Samsung sales records match your current filter combination. Select at least one option in every filter group or reset all filters.
+        </p>
+        <button onclick="resetAllFilters()" class="mt-4 rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition">
+          ↺ Restore Full 2025–2026 Dataset
+        </button>
+      </div>
+
+      <!-- Dashboard Content Container (Hidden when empty) -->
+      <div id="dashboard-content" class="space-y-6">
+
+        <!-- 1. 4 Executive KPI Cards -->
+        <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div class="glass-card rounded-2xl p-5 shadow-lg">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold tracking-wider text-slate-400 uppercase">Total Revenue</span>
+              <span class="rounded-lg bg-blue-500/20 px-2 py-0.5 text-xs font-bold text-blue-300">USD</span>
+            </div>
+            <div id="kpi-revenue" class="mt-2 text-2xl sm:text-3xl font-extrabold text-white">$0.0M</div>
+            <div id="kpi-revenue-delta" class="mt-1.5 text-xs font-bold text-emerald-400">▲ +0.0% YoY</div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 shadow-lg">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold tracking-wider text-slate-400 uppercase">Net Operating Profit</span>
+              <span class="rounded-lg bg-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-300">EBIT</span>
+            </div>
+            <div id="kpi-profit" class="mt-2 text-2xl sm:text-3xl font-extrabold text-white">$0.0M</div>
+            <div id="kpi-profit-delta" class="mt-1.5 text-xs font-bold text-emerald-400">0.0% Operating Margin</div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 shadow-lg">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold tracking-wider text-slate-400 uppercase">Total Shipments</span>
+              <span class="rounded-lg bg-cyan-500/20 px-2 py-0.5 text-xs font-bold text-cyan-300">UNITS</span>
+            </div>
+            <div id="kpi-units" class="mt-2 text-2xl sm:text-3xl font-extrabold text-white">0.00M</div>
+            <div id="kpi-units-delta" class="mt-1.5 text-xs font-bold text-cyan-300">Blended ASP: $0</div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 shadow-lg">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold tracking-wider text-slate-400 uppercase">Customer CSAT</span>
+              <span class="rounded-lg bg-violet-500/20 px-2 py-0.5 text-xs font-bold text-violet-300">NPS / 5</span>
+            </div>
+            <div id="kpi-csat" class="mt-2 text-2xl sm:text-3xl font-extrabold text-white">⭐ 0.00 / 5.0</div>
+            <div id="kpi-csat-delta" class="mt-1.5 text-xs font-bold text-emerald-400">Target ≥ 4.30</div>
+          </div>
+        </section>
+
+        <!-- 2. Automated Business Insight Engine Banners -->
+        <section class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div id="insight-top-performer" class="rounded-2xl border border-emerald-500/35 bg-emerald-950/30 p-4 text-sm text-emerald-100 backdrop-blur-md"></div>
+          <div id="insight-action-alert" class="rounded-2xl border border-amber-500/35 bg-amber-950/30 p-4 text-sm text-amber-100 backdrop-blur-md"></div>
+        </section>
+
+        <!-- 3. Charts Row 1: Dual-Axis Trend & Ranked Product Line Bar -->
+        <section class="grid grid-cols-1 gap-5 xl:grid-cols-12">
+          <div class="glass-card rounded-2xl p-5 xl:col-span-7">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-white">📈 Monthly Revenue ($M) vs. Profit Margin %</h2>
+                <p class="text-xs text-slate-400">Dual-axis executive trajectory across selected cohorts</p>
+              </div>
+              <span class="rounded-lg bg-blue-500/15 px-2.5 py-1 text-[11px] font-semibold text-blue-300">Unified Hover</span>
+            </div>
+            <div id="chart-dual-trend" class="h-[340px] w-full"></div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 xl:col-span-5">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-white">📊 Product Line Scale vs. Margin %</h2>
+                <p class="text-xs text-slate-400">Ranked revenue ($M) color-encoded by operating margin</p>
+              </div>
+              <span class="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">2-KPI Encoding</span>
+            </div>
+            <div id="chart-product-bar" class="h-[340px] w-full"></div>
+          </div>
+        </section>
+
+        <!-- 4. Charts Row 2: 4D Marketing ROAS Bubble Scatter + Sunburst Drill-Down -->
+        <section class="grid grid-cols-1 gap-5 xl:grid-cols-12">
+          <div class="glass-card rounded-2xl p-5 xl:col-span-7">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-white">🎯 Marketing Spend vs. Revenue (Bubble = Profit)</h2>
+                <p class="text-xs text-slate-400">4D efficiency view with live OLS linear trendline &amp; R² score</p>
+              </div>
+              <span id="ols-badge" class="rounded-lg bg-cyan-500/15 px-2.5 py-1 text-[11px] font-bold text-cyan-300">OLS R² = 0.00</span>
+            </div>
+            <div id="chart-roas-scatter" class="h-[360px] w-full"></div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 xl:col-span-5">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-white">🌐 OLAP Drill-Down: Region → Channel → Line</h2>
+                <p class="text-xs text-slate-400">Click any ring segment to zoom into channel &amp; product mix</p>
+              </div>
+              <span class="rounded-lg bg-violet-500/15 px-2.5 py-1 text-[11px] font-semibold text-violet-300">Interactive Sunburst</span>
+            </div>
+            <div id="chart-sunburst" class="h-[360px] w-full"></div>
+          </div>
+        </section>
+
+        <!-- 5. Executive Regional Scorecard Table with Sparklines -->
+        <section class="glass-card rounded-2xl p-5 shadow-xl">
+          <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white">🏆 Executive Regional Scorecard &amp; Period Sparklines</h2>
+              <p class="text-xs text-slate-400">Multi-metric comparison with inline revenue progress bars and chronological trajectory</p>
+            </div>
+            <button onclick="downloadFilteredCSV()" class="self-start sm:self-auto rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500 hover:text-slate-950 transition">
+              ⬇️ Download Filtered CSV (<span id="csv-row-count">42</span> rows)
+            </button>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-blue-500/20 bg-slate-950/65">
+            <table class="w-full min-w-[680px] text-left text-sm">
+              <thead class="bg-blue-950/70 text-xs font-bold tracking-wider text-blue-200 uppercase">
+                <tr>
+                  <th class="px-4 py-3.5">Global Region</th>
+                  <th class="px-4 py-3.5">Revenue Share &amp; Scale ($M)</th>
+                  <th class="px-4 py-3.5">Net Profit</th>
+                  <th class="px-4 py-3.5">Margin %</th>
+                  <th class="px-4 py-3.5">Shipments</th>
+                  <th class="px-4 py-3.5">Avg CSAT</th>
+                  <th class="px-4 py-3.5">Period Sales Sparkline</th>
+                </tr>
+              </thead>
+              <tbody id="scorecard-tbody" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EMBEDDED SAMSUNG ELECTRONICS GLOBAL SALES DATASET (2025 - 2026)
+    // =========================================================================
+    const SAMSUNG_RAW_DATA = [
+      { Date: "2025-01-15", Year: 2025, Quarter: "2025-Q1", YearMonth: "2025-01", Region: "Asia-Pacific", Product_Line: "Galaxy S Flagship", Channel: "Online", Units_Sold: 420000, Revenue_USD_M: 399.0, Profit_USD_M: 127.7, Marketing_Spend_USD_M: 28.5, Customer_Rating: 4.65 },
+      { Date: "2025-01-20", Year: 2025, Quarter: "2025-Q1", YearMonth: "2025-01", Region: "North America", Product_Line: "Galaxy S Flagship", Channel: "Carrier/Retail", Units_Sold: 380000, Revenue_USD_M: 380.0, Profit_USD_M: 125.4, Marketing_Spend_USD_M: 31.0, Customer_Rating: 4.58 },
+      { Date: "2025-02-12", Year: 2025, Quarter: "2025-Q1", YearMonth: "2025-02", Region: "Europe", Product_Line: "Galaxy A Mid-Range", Channel: "Retail Store", Units_Sold: 610000, Revenue_USD_M: 213.5, Profit_USD_M: 44.8, Marketing_Spend_USD_M: 14.2, Customer_Rating: 4.32 },
+      { Date: "2025-02-18", Year: 2025, Quarter: "2025-Q1", YearMonth: "2025-02", Region: "Middle East & Africa", Product_Line: "Galaxy A Mid-Range", Channel: "Retail Store", Units_Sold: 540000, Revenue_USD_M: 178.2, Profit_USD_M: 37.4, Marketing_Spend_USD_M: 11.5, Customer_Rating: 4.28 },
+      { Date: "2025-03-10", Year: 2025, Quarter: "2025-Q1", YearMonth: "2025-03", Region: "Asia-Pacific", Product_Line: "Smart TVs & Displays", Channel: "Retail Store", Units_Sold: 290000, Revenue_USD_M: 261.0, Profit_USD_M: 57.4, Marketing_Spend_USD_M: 18.0, Customer_Rating: 4.41 },
+      { Date: "2025-03-22", Year: 2025, Quarter: "2025-Q1", YearMonth: "2025-03", Region: "Latin America", Product_Line: "Galaxy A Mid-Range", Channel: "Online", Units_Sold: 470000, Revenue_USD_M: 150.4, Profit_USD_M: 28.6, Marketing_Spend_USD_M: 10.8, Customer_Rating: 4.15 },
+      { Date: "2025-04-14", Year: 2025, Quarter: "2025-Q2", YearMonth: "2025-04", Region: "North America", Product_Line: "Galaxy Z Foldables", Channel: "Online", Units_Sold: 190000, Revenue_USD_M: 266.0, Profit_USD_M: 93.1, Marketing_Spend_USD_M: 24.0, Customer_Rating: 4.62 },
+      { Date: "2025-04-25", Year: 2025, Quarter: "2025-Q2", YearMonth: "2025-04", Region: "Europe", Product_Line: "Home Appliances", Channel: "Retail Store", Units_Sold: 310000, Revenue_USD_M: 248.0, Profit_USD_M: 54.6, Marketing_Spend_USD_M: 16.5, Customer_Rating: 4.36 },
+      { Date: "2025-05-11", Year: 2025, Quarter: "2025-Q2", YearMonth: "2025-05", Region: "Asia-Pacific", Product_Line: "Galaxy Tab & Wearables", Channel: "Online", Units_Sold: 350000, Revenue_USD_M: 157.5, Profit_USD_M: 48.8, Marketing_Spend_USD_M: 12.0, Customer_Rating: 4.49 },
+      { Date: "2025-05-27", Year: 2025, Quarter: "2025-Q2", YearMonth: "2025-05", Region: "Middle East & Africa", Product_Line: "Galaxy S Flagship", Channel: "Online", Units_Sold: 210000, Revenue_USD_M: 199.5, Profit_USD_M: 61.8, Marketing_Spend_USD_M: 15.4, Customer_Rating: 4.52 },
+      { Date: "2025-06-09", Year: 2025, Quarter: "2025-Q2", YearMonth: "2025-06", Region: "North America", Product_Line: "Smart TVs & Displays", Channel: "Carrier/Retail", Units_Sold: 260000, Revenue_USD_M: 247.0, Profit_USD_M: 56.8, Marketing_Spend_USD_M: 17.2, Customer_Rating: 4.44 },
+      { Date: "2025-06-21", Year: 2025, Quarter: "2025-Q2", YearMonth: "2025-06", Region: "Latin America", Product_Line: "Home Appliances", Channel: "Retail Store", Units_Sold: 240000, Revenue_USD_M: 172.8, Profit_USD_M: 31.1, Marketing_Spend_USD_M: 12.9, Customer_Rating: 3.88 },
+      { Date: "2025-07-15", Year: 2025, Quarter: "2025-Q3", YearMonth: "2025-07", Region: "Asia-Pacific", Product_Line: "Galaxy Z Foldables", Channel: "Online", Units_Sold: 280000, Revenue_USD_M: 392.0, Profit_USD_M: 141.1, Marketing_Spend_USD_M: 32.5, Customer_Rating: 4.71 },
+      { Date: "2025-07-24", Year: 2025, Quarter: "2025-Q3", YearMonth: "2025-07", Region: "Europe", Product_Line: "Galaxy Z Foldables", Channel: "Carrier/Retail", Units_Sold: 230000, Revenue_USD_M: 322.0, Profit_USD_M: 112.7, Marketing_Spend_USD_M: 27.8, Customer_Rating: 4.64 },
+      { Date: "2025-08-12", Year: 2025, Quarter: "2025-Q3", YearMonth: "2025-08", Region: "North America", Product_Line: "Galaxy S Flagship", Channel: "Online", Units_Sold: 410000, Revenue_USD_M: 410.0, Profit_USD_M: 135.3, Marketing_Spend_USD_M: 33.0, Customer_Rating: 4.67 },
+      { Date: "2025-08-28", Year: 2025, Quarter: "2025-Q3", YearMonth: "2025-08", Region: "Middle East & Africa", Product_Line: "Galaxy A Mid-Range", Channel: "Online", Units_Sold: 590000, Revenue_USD_M: 194.7, Profit_USD_M: 42.8, Marketing_Spend_USD_M: 12.6, Customer_Rating: 4.35 },
+      { Date: "2025-09-14", Year: 2025, Quarter: "2025-Q3", YearMonth: "2025-09", Region: "Asia-Pacific", Product_Line: "Galaxy A Mid-Range", Channel: "Retail Store", Units_Sold: 720000, Revenue_USD_M: 244.8, Profit_USD_M: 51.4, Marketing_Spend_USD_M: 15.8, Customer_Rating: 4.39 },
+      { Date: "2025-09-26", Year: 2025, Quarter: "2025-Q3", YearMonth: "2025-09", Region: "Europe", Product_Line: "Galaxy Tab & Wearables", Channel: "Online", Units_Sold: 290000, Revenue_USD_M: 130.5, Profit_USD_M: 39.2, Marketing_Spend_USD_M: 9.8, Customer_Rating: 4.47 },
+      { Date: "2025-10-10", Year: 2025, Quarter: "2025-Q4", YearMonth: "2025-10", Region: "North America", Product_Line: "Smart TVs & Displays", Channel: "Retail Store", Units_Sold: 370000, Revenue_USD_M: 351.5, Profit_USD_M: 80.8, Marketing_Spend_USD_M: 25.0, Customer_Rating: 4.51 },
+      { Date: "2025-10-22", Year: 2025, Quarter: "2025-Q4", YearMonth: "2025-10", Region: "Asia-Pacific", Product_Line: "Home Appliances", Channel: "Retail Store", Units_Sold: 340000, Revenue_USD_M: 272.0, Profit_USD_M: 62.6, Marketing_Spend_USD_M: 18.4, Customer_Rating: 4.42 },
+      { Date: "2025-11-18", Year: 2025, Quarter: "2025-Q4", YearMonth: "2025-11", Region: "North America", Product_Line: "Galaxy S Flagship", Channel: "Carrier/Retail", Units_Sold: 490000, Revenue_USD_M: 490.0, Profit_USD_M: 161.7, Marketing_Spend_USD_M: 41.0, Customer_Rating: 4.69 },
+      { Date: "2025-11-25", Year: 2025, Quarter: "2025-Q4", YearMonth: "2025-11", Region: "Europe", Product_Line: "Galaxy S Flagship", Channel: "Online", Units_Sold: 430000, Revenue_USD_M: 421.4, Profit_USD_M: 134.8, Marketing_Spend_USD_M: 34.5, Customer_Rating: 4.61 },
+      { Date: "2025-12-12", Year: 2025, Quarter: "2025-Q4", YearMonth: "2025-12", Region: "Middle East & Africa", Product_Line: "Smart TVs & Displays", Channel: "Retail Store", Units_Sold: 250000, Revenue_USD_M: 212.5, Profit_USD_M: 44.6, Marketing_Spend_USD_M: 15.1, Customer_Rating: 4.29 },
+      { Date: "2025-12-20", Year: 2025, Quarter: "2025-Q4", YearMonth: "2025-12", Region: "Latin America", Product_Line: "Galaxy S Flagship", Channel: "Carrier/Retail", Units_Sold: 220000, Revenue_USD_M: 209.0, Profit_USD_M: 58.5, Marketing_Spend_USD_M: 17.6, Customer_Rating: 4.40 },
+      { Date: "2026-01-16", Year: 2026, Quarter: "2026-Q1", YearMonth: "2026-01", Region: "Asia-Pacific", Product_Line: "Galaxy S Flagship", Channel: "Online", Units_Sold: 485000, Revenue_USD_M: 475.3, Profit_USD_M: 156.8, Marketing_Spend_USD_M: 32.0, Customer_Rating: 4.73 },
+      { Date: "2026-01-24", Year: 2026, Quarter: "2026-Q1", YearMonth: "2026-01", Region: "North America", Product_Line: "Galaxy S Flagship", Channel: "Carrier/Retail", Units_Sold: 445000, Revenue_USD_M: 453.9, Profit_USD_M: 154.3, Marketing_Spend_USD_M: 34.5, Customer_Rating: 4.68 },
+      { Date: "2026-02-11", Year: 2026, Quarter: "2026-Q1", YearMonth: "2026-02", Region: "Europe", Product_Line: "Galaxy A Mid-Range", Channel: "Online", Units_Sold: 650000, Revenue_USD_M: 240.5, Profit_USD_M: 52.9, Marketing_Spend_USD_M: 15.0, Customer_Rating: 4.41 },
+      { Date: "2026-02-19", Year: 2026, Quarter: "2026-Q1", YearMonth: "2026-02", Region: "Middle East & Africa", Product_Line: "Galaxy A Mid-Range", Channel: "Retail Store", Units_Sold: 610000, Revenue_USD_M: 213.5, Profit_USD_M: 47.0, Marketing_Spend_USD_M: 13.1, Customer_Rating: 4.37 },
+      { Date: "2026-03-08", Year: 2026, Quarter: "2026-Q1", YearMonth: "2026-03", Region: "Asia-Pacific", Product_Line: "Smart TVs & Displays", Channel: "Online", Units_Sold: 325000, Revenue_USD_M: 302.3, Profit_USD_M: 69.5, Marketing_Spend_USD_M: 19.5, Customer_Rating: 4.50 },
+      { Date: "2026-03-21", Year: 2026, Quarter: "2026-Q1", YearMonth: "2026-03", Region: "Latin America", Product_Line: "Galaxy A Mid-Range", Channel: "Online", Units_Sold: 510000, Revenue_USD_M: 173.4, Profit_USD_M: 31.2, Marketing_Spend_USD_M: 12.4, Customer_Rating: 3.84 },
+      { Date: "2026-04-12", Year: 2026, Quarter: "2026-Q2", YearMonth: "2026-04", Region: "North America", Product_Line: "Galaxy Z Foldables", Channel: "Online", Units_Sold: 235000, Revenue_USD_M: 340.8, Profit_USD_M: 122.7, Marketing_Spend_USD_M: 27.5, Customer_Rating: 4.74 },
+      { Date: "2026-04-23", Year: 2026, Quarter: "2026-Q2", YearMonth: "2026-04", Region: "Europe", Product_Line: "Home Appliances", Channel: "Online", Units_Sold: 335000, Revenue_USD_M: 274.7, Profit_USD_M: 63.2, Marketing_Spend_USD_M: 17.8, Customer_Rating: 4.45 },
+      { Date: "2026-05-14", Year: 2026, Quarter: "2026-Q2", YearMonth: "2026-05", Region: "Asia-Pacific", Product_Line: "Galaxy Tab & Wearables", Channel: "Online", Units_Sold: 410000, Revenue_USD_M: 192.7, Profit_USD_M: 61.7, Marketing_Spend_USD_M: 13.5, Customer_Rating: 4.58 },
+      { Date: "2026-05-26", Year: 2026, Quarter: "2026-Q2", YearMonth: "2026-05", Region: "Middle East & Africa", Product_Line: "Galaxy S Flagship", Channel: "Online", Units_Sold: 255000, Revenue_USD_M: 249.9, Profit_USD_M: 80.0, Marketing_Spend_USD_M: 17.2, Customer_Rating: 4.61 },
+      { Date: "2026-06-10", Year: 2026, Quarter: "2026-Q2", YearMonth: "2026-06", Region: "North America", Product_Line: "Smart TVs & Displays", Channel: "Carrier/Retail", Units_Sold: 295000, Revenue_USD_M: 289.1, Profit_USD_M: 69.4, Marketing_Spend_USD_M: 18.9, Customer_Rating: 4.53 },
+      { Date: "2026-06-22", Year: 2026, Quarter: "2026-Q2", YearMonth: "2026-06", Region: "Latin America", Product_Line: "Home Appliances", Channel: "Retail Store", Units_Sold: 260000, Revenue_USD_M: 192.4, Profit_USD_M: 34.6, Marketing_Spend_USD_M: 14.2, Customer_Rating: 3.79 },
+      { Date: "2026-07-14", Year: 2026, Quarter: "2026-Q3", YearMonth: "2026-07", Region: "Asia-Pacific", Product_Line: "Galaxy Z Foldables", Channel: "Online", Units_Sold: 330000, Revenue_USD_M: 478.5, Profit_USD_M: 177.0, Marketing_Spend_USD_M: 36.0, Customer_Rating: 4.79 },
+      { Date: "2026-07-25", Year: 2026, Quarter: "2026-Q3", YearMonth: "2026-07", Region: "Europe", Product_Line: "Galaxy Z Foldables", Channel: "Carrier/Retail", Units_Sold: 270000, Revenue_USD_M: 391.5, Profit_USD_M: 140.9, Marketing_Spend_USD_M: 30.5, Customer_Rating: 4.70 },
+      { Date: "2026-08-15", Year: 2026, Quarter: "2026-Q3", YearMonth: "2026-08", Region: "North America", Product_Line: "Galaxy S Flagship", Channel: "Online", Units_Sold: 470000, Revenue_USD_M: 479.4, Profit_USD_M: 163.0, Marketing_Spend_USD_M: 36.2, Customer_Rating: 4.75 },
+      { Date: "2026-08-29", Year: 2026, Quarter: "2026-Q3", YearMonth: "2026-08", Region: "Middle East & Africa", Product_Line: "Galaxy A Mid-Range", Channel: "Online", Units_Sold: 670000, Revenue_USD_M: 234.5, Profit_USD_M: 53.9, Marketing_Spend_USD_M: 14.0, Customer_Rating: 4.46 },
+      { Date: "2026-09-12", Year: 2026, Quarter: "2026-Q3", YearMonth: "2026-09", Region: "Asia-Pacific", Product_Line: "Galaxy A Mid-Range", Channel: "Retail Store", Units_Sold: 780000, Revenue_USD_M: 280.8, Profit_USD_M: 61.8, Marketing_Spend_USD_M: 17.1, Customer_Rating: 4.48 },
+      { Date: "2026-09-24", Year: 2026, Quarter: "2026-Q3", YearMonth: "2026-09", Region: "Europe", Product_Line: "Galaxy Tab & Wearables", Channel: "Online", Units_Sold: 345000, Revenue_USD_M: 158.7, Profit_USD_M: 49.2, Marketing_Spend_USD_M: 11.0, Customer_Rating: 4.56 }
+    ].map(row => ({
+      ...row,
+      Profit_Margin_Pct: Number(((row.Profit_USD_M / row.Revenue_USD_M) * 100).toFixed(2)),
+      ROAS: Number((row.Revenue_USD_M / row.Marketing_Spend_USD_M).toFixed(2))
+    }));
+
+    // =========================================================================
+    // 2. OLAP FILTER STATE & OPTIONS
+    // =========================================================================
+    const FILTER_OPTIONS = {
+      year: [2025, 2026],
+      region: ["Asia-Pacific", "North America", "Europe", "Middle East & Africa", "Latin America"],
+      product: ["Galaxy S Flagship", "Galaxy Z Foldables", "Galaxy A Mid-Range", "Smart TVs & Displays", "Home Appliances", "Galaxy Tab & Wearables"],
+      channel: ["Online", "Carrier/Retail", "Retail Store"]
+    };
+
+    const state = {
+      year: new Set(FILTER_OPTIONS.year),
+      region: new Set(FILTER_OPTIONS.region),
+      product: new Set(FILTER_OPTIONS.product),
+      channel: new Set(FILTER_OPTIONS.channel)
+    };
+
+    const PRODUCT_COLORS = {
+      "Galaxy S Flagship": "#3B82F6",
+      "Galaxy Z Foldables": "#8B5CF6",
+      "Galaxy A Mid-Range": "#06B6D4",
+      "Smart TVs & Displays": "#F59E0B",
+      "Home Appliances": "#EC4899",
+      "Galaxy Tab & Wearables": "#10B981"
+    };
+
+    // =========================================================================
+    // 3. FILTER UI RENDERING & EVENT HANDLERS
+    // =========================================================================
+    function renderFilterPills() {
+      const mapping = [
+        { key: 'year', elId: 'filter-year', field: 'Year' },
+        { key: 'region', elId: 'filter-region', field: 'Region' },
+        { key: 'product', elId: 'filter-product', field: 'Product_Line' },
+        { key: 'channel', elId: 'filter-channel', field: 'Channel' }
+      ];
+
+      mapping.forEach(({ key, elId }) => {
+        const container = document.getElementById(elId);
+        container.innerHTML = '';
+        FILTER_OPTIONS[key].forEach(val => {
+          const btn = document.createElement('button');
+          const isActive = state[key].has(val);
+          btn.type = 'button';
+          btn.className = `filter-pill rounded-xl border px-3 py-1.5 text-xs font-semibold ${isActive ? 'active' : ''}`;
+          btn.textContent = val;
+          btn.onclick = () => {
+            if (state[key].has(val)) state[key].delete(val);
+            else state[key].add(val);
+            updateDashboard();
+          };
+          container.appendChild(btn);
+        });
+      });
+    }
+
+    function selectAllInGroup(groupKey) {
+      state[groupKey] = new Set(FILTER_OPTIONS[groupKey]);
+      updateDashboard();
+    }
+
+    function resetAllFilters() {
+      Object.keys(FILTER_OPTIONS).forEach(k => {
+        state[k] = new Set(FILTER_OPTIONS[k]);
+      });
+      updateDashboard();
+      showToast('↺', 'All OLAP dimensions restored to full 2025–2026 scope');
+    }
+
+    function getFilteredData() {
+      return SAMSUNG_RAW_DATA.filter(r =>
+        state.year.has(r.Year) &&
+        state.region.has(r.Region) &&
+        state.product.has(r.Product_Line) &&
+        state.channel.has(r.Channel)
+      );
+    }
+
+    // =========================================================================
+    // 4. STATISTICAL & AGGREGATION HELPERS
+    // =========================================================================
+    function computeOLS(xs, ys) {
+      const n = xs.length;
+      if (n < 2) return null;
+      const meanX = xs.reduce((a, b) => a + b, 0) / n;
+      const meanY = ys.reduce((a, b) => a + b, 0) / n;
+      let num = 0, denX = 0, denY = 0;
+      for (let i = 0; i < n; i++) {
+        const dx = xs[i] - meanX;
+        const dy = ys[i] - meanY;
+        num += dx * dy;
+        denX += dx * dx;
+        denY += dy * dy;
+      }
+      if (denX === 0) return null;
+      const slope = num / denX;
+      const intercept = meanY - slope * meanX;
+      const r2 = denY === 0 ? 1 : (num * num) / (denX * denY);
+      const minX = Math.min(...xs);
+      const maxX = Math.max(...xs);
+      return {
+        x: [minX, maxX],
+        y: [slope * minX + intercept, slope * maxX + intercept],
+        r2: Math.max(0, Math.min(1, r2))
+      };
+    }
+
+    function buildSparklineSVG(values, color = '#38BDF8') {
+      if (!values || values.length === 0) return '';
+      if (values.length === 1) {
+        return `<svg width="96" height="26" viewBox="0 0 96 26"><circle cx="48" cy="13" r="3.5" fill="${color}"/></svg>`;
+      }
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const span = max - min || 1;
+      const w = 96, h = 26, pad = 3;
+      const pts = values.map((v, i) => {
+        const x = pad + (i / (values.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((v - min) / span) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      const lastPt = pts.split(' ').pop().split(',');
+      return `
+        <svg width="96" height="26" viewBox="0 0 96 26" class="overflow-visible">
+          <polyline fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+          <circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="3" fill="${color}" />
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 5. MAIN DASHBOARD RENDER PIPELINE
+    // =========================================================================
+    function updateDashboard() {
+      renderFilterPills();
+      const filtered = getFilteredData();
+
+      document.getElementById('record-counter').textContent = `${filtered.length} / ${SAMSUNG_RAW_DATA.length}`;
+      document.getElementById('csv-row-count').textContent = filtered.length;
+
+      const emptyBanner = document.getElementById('empty-state-banner');
+      const dashContent = document.getElementById('dashboard-content');
+
+      if (filtered.length === 0) {
+        emptyBanner.classList.remove('hidden');
+        dashContent.classList.add('hidden');
+        return;
+      }
+      emptyBanner.classList.add('hidden');
+      dashContent.classList.remove('hidden');
+
+      renderKPIsAndInsights(filtered);
+      renderDualTrendChart(filtered);
+      renderProductBarChart(filtered);
+      renderRoasScatterChart(filtered);
+      renderSunburstChart(filtered);
+      renderScorecardTable(filtered);
+    }
+
+    function renderKPIsAndInsights(filtered) {
+      const totalRev = filtered.reduce((s, r) => s + r.Revenue_USD_M, 0);
+      const totalProfit = filtered.reduce((s, r) => s + r.Profit_USD_M, 0);
+      const totalUnits = filtered.reduce((s, r) => s + r.Units_Sold, 0);
+      const unitsM = totalUnits / 1_000_000;
+      const marginPct = (totalProfit / totalRev) * 100;
+      const avgCsat = filtered.reduce((s, r) => s + r.Customer_Rating, 0) / filtered.length;
+      const asp = totalUnits > 0 ? (totalRev * 1_000_000) / totalUnits : 0;
+
+      // YoY delta (Comparing Q1-Q3 2026 vs Q1-Q3 2025 for fair apples-to-apples or full filtered years)
+      const rev2025 = filtered.filter(r => r.Year === 2025 && ['2025-Q1', '2025-Q2', '2025-Q3'].includes(r.Quarter))
+        .reduce((s, r) => s + r.Revenue_USD_M, 0);
+      const rev2026 = filtered.filter(r => r.Year === 2026)
+        .reduce((s, r) => s + r.Revenue_USD_M, 0);
+
+      const revDeltaEl = document.getElementById('kpi-revenue-delta');
+      if (rev2025 > 0 && rev2026 > 0) {
+        const yoy = ((rev2026 - rev2025) / rev2025) * 100;
+        revDeltaEl.textContent = `${yoy >= 0 ? '▲ +' : '▼ '}${yoy.toFixed(1)}% YoY (9M Comp)`;
+        revDeltaEl.className = `mt-1.5 text-xs font-bold ${yoy >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      } else {
+        revDeltaEl.textContent = `● ${filtered.length} Active Cohort Slices`;
+        revDeltaEl.className = 'mt-1.5 text-xs font-bold text-blue-300';
+      }
+
+      document.getElementById('kpi-revenue').textContent = `$${totalRev.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}M`;
+      document.getElementById('kpi-profit').textContent = `$${totalProfit.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}M`;
+      document.getElementById('kpi-profit-delta').textContent = `${marginPct.toFixed(1)}% Operating Margin`;
+      document.getElementById('kpi-units').textContent = `${unitsM.toFixed(2)}M`;
+      document.getElementById('kpi-units-delta').textContent = `Blended ASP: $${Math.round(asp).toLocaleString('en-US')}`;
+      document.getElementById('kpi-csat').textContent = `⭐ ${avgCsat.toFixed(2)} / 5.0`;
+
+      const csatDeltaEl = document.getElementById('kpi-csat-delta');
+      if (avgCsat >= 4.3) {
+        csatDeltaEl.textContent = `▲ +${(avgCsat - 4.3).toFixed(2)} vs 4.30 Benchmark`;
+        csatDeltaEl.className = 'mt-1.5 text-xs font-bold text-emerald-400';
+      } else {
+        csatDeltaEl.textContent = `▼ ${(avgCsat - 4.3).toFixed(2)} Below 4.30 Benchmark`;
+        csatDeltaEl.className = 'mt-1.5 text-xs font-bold text-amber-400';
+      }
+
+      // Automated Insight Callouts
+      const regTotals = {};
+      filtered.forEach(r => { regTotals[r.Region] = (regTotals[r.Region] || 0) + r.Revenue_USD_M; });
+      const topReg = Object.entries(regTotals).sort((a, b) => b[1] - a[1])[0];
+      const topShare = ((topReg[1] / totalRev) * 100).toFixed(1);
+
+      document.getElementById('insight-top-performer').innerHTML = `
+        <div class="flex items-start gap-3">
+          <span class="text-xl">🏆</span>
+          <div>
+            <div class="font-extrabold text-emerald-300">Top Performing Region: ${topReg[0]}</div>
+            <p class="mt-0.5 text-xs sm:text-sm text-emerald-100/90">
+              Leads selected scope with <strong>$${topReg[1].toFixed(1)}M</strong> revenue (<strong>${topShare}%</strong> global share).
+              Direct Online flagship &amp; foldable demand continues to expand operating margins.
+            </p>
+          </div>
+        </div>
+      `;
+
+      const lowCsat = filtered.filter(r => r.Customer_Rating < 4.0).sort((a, b) => a.Customer_Rating - b.Customer_Rating);
+      const alertBox = document.getElementById('insight-action-alert');
+      if (lowCsat.length > 0) {
+        const w = lowCsat[0];
+        alertBox.className = 'rounded-2xl border border-amber-500/45 bg-amber-950/35 p-4 text-sm text-amber-100 backdrop-blur-md';
+        alertBox.innerHTML = `
+          <div class="flex items-start gap-3">
+            <span class="text-xl">⚠️</span>
+            <div>
+              <div class="font-extrabold text-amber-300">Action Needed: CSAT Alert (${lowCsat.length} cohort${lowCsat.length > 1 ? 's' : ''} &lt; 4.00)</div>
+              <p class="mt-0.5 text-xs sm:text-sm text-amber-100/90">
+                <strong>${w.Region} — ${w.Product_Line}</strong> dipped to <strong>⭐ ${w.Customer_Rating.toFixed(2)}</strong> in <strong>${w.YearMonth}</strong> (${w.Profit_Margin_Pct.toFixed(1)}% margin).
+                Recommend delivery SLA &amp; warranty support review.
+              </p>
+            </div>
+          </div>
+        `;
+      } else {
+        alertBox.className = 'rounded-2xl border border-cyan-500/35 bg-cyan-950/30 p-4 text-sm text-cyan-100 backdrop-blur-md';
+        alertBox.innerHTML = `
+          <div class="flex items-start gap-3">
+            <span class="text-xl">✅</span>
+            <div>
+              <div class="font-extrabold text-cyan-300">Customer Satisfaction Healthy Across Selection</div>
+              <p class="mt-0.5 text-xs sm:text-sm text-cyan-100/90">
+                Every active region and product line exceeds the <strong>4.00 CSAT</strong> threshold with strong blended ROAS.
+              </p>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    const PLOTLY_CONFIG = { responsive: true, displayModeBar: false };
+
+    function renderDualTrendChart(filtered) {
+      const byMonth = {};
+      filtered.forEach(r => {
+        if (!byMonth[r.YearMonth]) byMonth[r.YearMonth] = { rev: 0, prof: 0 };
+        byMonth[r.YearMonth].rev += r.Revenue_USD_M;
+        byMonth[r.YearMonth].prof += r.Profit_USD_M;
+      });
+      const months = Object.keys(byMonth).sort();
+      const revs = months.map(m => Number(byMonth[m].rev.toFixed(1)));
+      const margins = months.map(m => Number(((byMonth[m].prof / byMonth[m].rev) * 100).toFixed(1)));
+
+      const traces = [
+        {
+          x: months,
+          y: revs,
+          name: 'Revenue ($M)',
+          type: 'bar',
+          marker: { color: '#2563EB', opacity: 0.88, line: { color: '#60A5FA', width: 1 } },
+          hovertemplate: '<b>%{x}</b><br>Revenue: $%{y:.1f}M<extra></extra>'
+        },
+        {
+          x: months,
+          y: margins,
+          name: 'Margin %',
+          type: 'scatter',
+          mode: 'lines+markers',
+          yaxis: 'y2',
+          line: { color: '#10B981', width: 3 },
+          marker: { size: 7, color: '#34D399' },
+          hovertemplate: '<b>%{x}</b><br>Operating Margin: %{y:.1f}%<extra></extra>'
+        }
+      ];
+
+      const layout = {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        font: { family: 'Inter, sans-serif', color: '#CBD5E1', size: 11 },
+        hovermode: 'x unified',
+        margin: { l: 48, r: 48, t: 18, b: 42 },
+        legend: { orientation: 'h', y: 1.12, x: 1, xanchor: 'right' },
+        xaxis: { gridcolor: 'rgba(148,163,184,0.1)', tickangle: -35 },
+        yaxis: { title: 'Revenue ($M)', gridcolor: 'rgba(148,163,184,0.12)', zeroline: false },
+        yaxis2: {
+          title: 'Margin %',
+          overlaying: 'y',
+          side: 'right',
+          gridcolor: 'rgba(0,0,0,0)',
+          range: [Math.max(0, Math.min(...margins) - 4), Math.max(...margins) + 4]
+        }
+      };
+
+      Plotly.react('chart-dual-trend', traces, layout, PLOTLY_CONFIG);
+    }
+
+    function renderProductBarChart(filtered) {
+      const byProd = {};
+      filtered.forEach(r => {
+        if (!byProd[r.Product_Line]) byProd[r.Product_Line] = { rev: 0, prof: 0 };
+        byProd[r.Product_Line].rev += r.Revenue_USD_M;
+        byProd[r.Product_Line].prof += r.Profit_USD_M;
+      });
+
+      const items = Object.entries(byProd)
+        .map(([name, v]) => ({
+          name,
+          rev: Number(v.rev.toFixed(1)),
+          margin: Number(((v.prof / v.rev) * 100).toFixed(1))
+        }))
+        .sort((a, b) => a.rev - b.rev);
+
+      const trace = [{
+        x: items.map(i => i.rev),
+        y: items.map(i => i.name.replace(' & ', ' &\n')),
+        type: 'bar',
+        orientation: 'h',
+        text: items.map(i => `$${i.rev.toFixed(0)}M (${i.margin}%)`),
+        textposition: 'outside',
+        cliponaxis: false,
+        marker: {
+          color: items.map(i => i.margin),
+          colorscale: [[0, '#3B82F6'], [0.5, '#06B6D4'], [1, '#10B981']],
+          colorbar: { title: 'Margin %', thickness: 10, len: 0.75, tickfont: { size: 10 } }
+        },
+        customdata: items.map(i => i.margin),
+        hovertemplate: '<b>%{y}</b><br>Revenue: $%{x:.1f}M<br>Operating Margin: %{customdata:.1f}%<extra></extra>'
+      }];
+
+      const maxX = Math.max(...items.map(i => i.rev)) * 1.32;
+      const layout = {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        font: { family: 'Inter, sans-serif', color: '#CBD5E1', size: 11 },
+        margin: { l: 122, r: 24, t: 12, b: 36 },
+        xaxis: { title: 'Revenue ($M)', range: [0, maxX], gridcolor: 'rgba(148,163,184,0.12)', zeroline: false },
+        yaxis: { automargin: true }
+      };
+
+      Plotly.react('chart-product-bar', trace, layout, PLOTLY_CONFIG);
+    }
+
+    function renderRoasScatterChart(filtered) {
+      const traces = [];
+      const activeProducts = [...new Set(filtered.map(r => r.Product_Line))];
+
+      activeProducts.forEach(prod => {
+        const rows = filtered.filter(r => r.Product_Line === prod);
+        traces.push({
+          x: rows.map(r => r.Marketing_Spend_USD_M),
+          y: rows.map(r => r.Revenue_USD_M),
+          name: prod,
+          mode: 'markers',
+          type: 'scatter',
+          marker: {
+            size: rows.map(r => Math.max(10, Math.sqrt(r.Profit_USD_M) * 2.4)),
+            color: PRODUCT_COLORS[prod] || '#60A5FA',
+            opacity: 0.85,
+            line: { color: '#070D1F', width: 1.2 }
+          },
+          customdata: rows.map(r => [r.Region, r.YearMonth, r.Profit_USD_M, r.ROAS]),
+          hovertemplate:
+            '<b>%{customdata[0]}</b> (%{customdata[1]})<br>' +
+            'Ad Spend: $%{x:.1f}M<br>' +
+            'Revenue: $%{y:.1f}M<br>' +
+            'Net Profit: $%{customdata[2]:.1f}M<br>' +
+            'ROAS: <b>%{customdata[3]:.2f}x</b><extra></extra>'
+        });
+      });
+
+      const ols = computeOLS(
+        filtered.map(r => r.Marketing_Spend_USD_M),
+        filtered.map(r => r.Revenue_USD_M)
+      );
+
+      if (ols) {
+        document.getElementById('ols-badge').textContent = `OLS R² = ${ols.r2.toFixed(2)}`;
+        traces.push({
+          x: ols.x,
+          y: ols.y,
+          name: `OLS Trend (R²=${ols.r2.toFixed(2)})`,
+          mode: 'lines',
+          type: 'scatter',
+          line: { color: '#93C5FD', width: 2, dash: 'dash' },
+          hoverinfo: 'skip'
+        });
+      } else {
+        document.getElementById('ols-badge').textContent = 'Single Point';
+      }
+
+      const layout = {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        font: { family: 'Inter, sans-serif', color: '#CBD5E1', size: 11 },
+        margin: { l: 48, r: 16, t: 12, b: 42 },
+        legend: { orientation: 'h', y: -0.22, font: { size: 10 } },
+        xaxis: { title: 'Marketing Spend ($M)', gridcolor: 'rgba(148,163,184,0.12)', zeroline: false },
+        yaxis: { title: 'Revenue ($M)', gridcolor: 'rgba(148,163,184,0.12)', zeroline: false }
+      };
+
+      Plotly.react('chart-roas-scatter', traces, layout, PLOTLY_CONFIG);
+    }
+
+    function renderSunburstChart(filtered) {
+      const ids = [];
+      const labels = [];
+      const parents = [];
+      const values = [];
+      const colors = [];
+
+      const regMap = {};
+      const chanMap = {};
+      const prodMap = {};
+
+      filtered.forEach(r => {
+        regMap[r.Region] = (regMap[r.Region] || 0) + r.Revenue_USD_M;
+        const cKey = `${r.Region}__${r.Channel}`;
+        chanMap[cKey] = (chanMap[cKey] || 0) + r.Revenue_USD_M;
+        const pKey = `${r.Region}__${r.Channel}__${r.Product_Line}`;
+        prodMap[pKey] = (prodMap[pKey] || 0) + r.Revenue_USD_M;
+      });
+
+      const regionPalette = {
+        "Asia-Pacific": "#2563EB",
+        "North America": "#06B6D4",
+        "Europe": "#8B5CF6",
+        "Middle East & Africa": "#10B981",
+        "Latin America": "#F59E0B"
+      };
+
+      Object.entries(regMap).forEach(([reg, val]) => {
+        ids.push(reg);
+        labels.push(reg);
+        parents.push('');
+        values.push(Number(val.toFixed(1)));
+        colors.push(regionPalette[reg] || '#3B82F6');
+      });
+
+      Object.entries(chanMap).forEach(([key, val]) => {
+        const [reg, chan] = key.split('__');
+        ids.push(key);
+        labels.push(chan);
+        parents.push(reg);
+        values.push(Number(val.toFixed(1)));
+        colors.push(regionPalette[reg] || '#3B82F6');
+      });
+
+      Object.entries(prodMap).forEach(([key, val]) => {
+        const [reg, chan, prod] = key.split('__');
+        ids.push(key);
+        labels.push(prod);
+        parents.push(`${reg}__${chan}`);
+        values.push(Number(val.toFixed(1)));
+        colors.push(PRODUCT_COLORS[prod] || '#60A5FA');
+      });
+
+      const trace = [{
+        type: 'sunburst',
+        ids,
+        labels,
+        parents,
+        values,
+        branchvalues: 'total',
+        marker: { colors, line: { color: '#070D1F', width: 1.5 } },
+        textinfo: 'label+percent parent',
+        insidetextorientation: 'radial',
+        hovertemplate: '<b>%{label}</b><br>Revenue: $%{value:.1f}M<br>Share of Parent: %{percentParent:.1%}<extra></extra>'
+      }];
+
+      const layout = {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        font: { family: 'Inter, sans-serif', color: '#F8FAFC', size: 11 },
+        margin: { l: 6, r: 6, t: 8, b: 8 }
+      };
+
+      Plotly.react('chart-sunburst', trace, layout, PLOTLY_CONFIG);
+    }
+
+    function renderScorecardTable(filtered) {
+      const regGroups = {};
+      filtered.forEach(r => {
+        if (!regGroups[r.Region]) {
+          regGroups[r.Region] = { rev: 0, prof: 0, units: 0, csatSum: 0, count: 0, byMonth: {} };
+        }
+        const g = regGroups[r.Region];
+        g.rev += r.Revenue_USD_M;
+        g.prof += r.Profit_USD_M;
+        g.units += r.Units_Sold;
+        g.csatSum += r.Customer_Rating;
+        g.count += 1;
+        g.byMonth[r.YearMonth] = (g.byMonth[r.YearMonth] || 0) + r.Revenue_USD_M;
+      });
+
+      const rows = Object.entries(regGroups)
+        .map(([region, g]) => {
+          const sortedMonths = Object.keys(g.byMonth).sort();
+          const sparkValues = sortedMonths.map(m => g.byMonth[m]);
+          return {
+            region,
+            rev: g.rev,
+            prof: g.prof,
+            margin: (g.prof / g.rev) * 100,
+            unitsM: g.units / 1_000_000,
+            csat: g.csatSum / g.count,
+            sparkValues
+          };
+        })
+        .sort((a, b) => b.rev - a.rev);
+
+      const maxRev = Math.max(...rows.map(r => r.rev));
+      const tbody = document.getElementById('scorecard-tbody');
+
+      tbody.innerHTML = rows.map(r => {
+        const pctWidth = Math.max(8, (r.rev / maxRev) * 100);
+        const csatColor = r.csat < 4.1 ? 'text-amber-400 font-bold' : r.csat >= 4.55 ? 'text-emerald-400 font-bold' : 'text-slate-200';
+        const sparkColor = r.csat < 4.1 ? '#F59E0B' : r.margin >= 28 ? '#10B981' : '#38BDF8';
+
+        return `
+          <tr class="hover:bg-blue-900/20 transition">
+            <td class="px-4 py-3.5 font-bold text-white whitespace-nowrap">${r.region}</td>
+            <td class="px-4 py-3.5">
+              <div class="flex items-center gap-3">
+                <div class="h-2.5 w-28 sm:w-36 overflow-hidden rounded-full bg-slate-800">
+                  <div class="h-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-400" style="width:${pctWidth.toFixed(1)}%"></div>
+                </div>
+                <span class="font-bold text-white tabular-nums">$${r.rev.toFixed(1)}M</span>
+              </div>
+            </td>
+            <td class="px-4 py-3.5 font-semibold text-emerald-300 tabular-nums">$${r.prof.toFixed(1)}M</td>
+            <td class="px-4 py-3.5 font-bold text-cyan-300 tabular-nums">${r.margin.toFixed(1)}%</td>
+            <td class="px-4 py-3.5 text-slate-300 tabular-nums">${r.unitsM.toFixed(2)}M</td>
+            <td class="px-4 py-3.5 ${csatColor} tabular-nums">⭐ ${r.csat.toFixed(2)}</td>
+            <td class="px-4 py-3.5">${buildSparklineSVG(r.sparkValues, sparkColor)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. CSV DOWNLOAD & MODAL INTERACTIONS
+    // =========================================================================
+    function downloadFilteredCSV() {
+      const filtered = getFilteredData();
+      if (filtered.length === 0) {
+        showToast('⚠️', 'No rows selected to export');
+        return;
+      }
+      const headers = Object.keys(filtered[0]);
+      const csvLines = [
+        headers.join(','),
+        ...filtered.map(row =>
+          headers.map(h => {
+            const val = row[h];
+            return typeof val === 'string' && val.includes(',') ? `"${val}"` : val;
+          }).join(',')
+        )
+      ];
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'samsung_sales_filtered_2025_2026.csv';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('⬇️', `Exported ${filtered.length} filtered Samsung sales rows to CSV`);
+    }
+
+    function toggleReadmeModal(open) {
+      const modal = document.getElementById('readme-modal');
+      if (open) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(icon, message) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-text').textContent = message;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 2800);
+    }
+
+    // Initialize Dashboard on Load
+    window.addEventListener('DOMContentLoaded', updateDashboard);
+  </script>
+</body>
+</html>
