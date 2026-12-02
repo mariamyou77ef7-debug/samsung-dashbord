@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Samsung Electronics — Executive Sales BI Dashboard (2025–2026)</title>
+  <title>Samsung Global Sales — Commercial BI Report (2025–2026)</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Plotly.js for interactive BI visualizations -->
@@ -11,24 +12,14 @@
   <!-- Google Font: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            samsung: {
-              navy: '#070D1F',
-              panel: '#0E1730',
-              card: '#132042',
-              blue: '#2563EB',
-              royal: '#1D4ED8',
-              cyan: '#06B6D4',
-              emerald: '#10B981',
-            }
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif']
           }
         }
       }
@@ -36,365 +27,327 @@
   </script>
 
   <style>
+    :root {
+      --bg-stone: #F8F9FA;
+      --surface-white: #FFFFFF;
+      --surface-subtle: #F3F4F6;
+      --border-hairline: #E5E7EB;
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --accent-blue: #2563EB;
+      --accent-teal: #0F766E;
+      --alert-amber: #B45309;
+    }
+
     body {
-      background: radial-gradient(circle at 12% 8%, #132554 0%, #070D1F 52%, #040814 100%);
-      color: #F8FAFC;
-      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg-stone);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
       min-height: 100vh;
     }
 
-    /* Custom subtle scrollbars */
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: #070D1F; }
-    ::-webkit-scrollbar-thumb { background: #1E3A8A; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3B82F6; }
-
-    .glass-card {
-      background: rgba(19, 32, 66, 0.72);
-      border: 1px solid rgba(96, 165, 250, 0.22);
-      backdrop-filter: blur(12px);
+    .report-card {
+      background-color: var(--surface-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
     }
 
-    .filter-pill {
-      transition: all 0.16s ease;
+    .filter-chip {
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
       user-select: none;
     }
-    .filter-pill.active {
-      background: linear-gradient(135deg, #2563EB, #1D4ED8);
-      border-color: #60A5FA;
-      color: #FFFFFF;
-      box-shadow: 0 0 14px rgba(37, 99, 235, 0.42);
+
+    .filter-chip.is-selected {
+      background-color: #EFF6FF;
+      border-color: #2563EB;
+      color: #1D4ED8;
+      font-weight: 600;
     }
-    .filter-pill:not(.active) {
-      background: rgba(15, 23, 42, 0.75);
-      border-color: rgba(148, 163, 184, 0.24);
-      color: #94A3B8;
+
+    .filter-chip:not(.is-selected) {
+      background-color: #FFFFFF;
+      border-color: #E5E7EB;
+      color: #4B5563;
+      font-weight: 500;
     }
-    .filter-pill:not(.active):hover {
-      border-color: #60A5FA;
-      color: #F8FAFC;
+
+    .filter-chip:not(.is-selected):hover {
+      border-color: #93C5FD;
+      color: #111827;
+      background-color: #F9FAFB;
+    }
+
+    
+    #notes-drawer-panel {
+      transition: transform 0.22s ease;
     }
   </style>
 </head>
-<body class="antialiased selection:bg-blue-600 selection:text-white">
+<body class="antialiased">
 
-  <!-- Toast Notification Banner (No alert() used) -->
-  <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 rounded-xl border border-emerald-400/40 bg-slate-900/95 px-4 py-3 text-sm font-medium text-emerald-200 shadow-2xl backdrop-blur-md">
-    <span id="toast-icon">✅</span>
-    <span id="toast-text">Action completed</span>
+  
+  <div id="status-toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 rounded-lg border border-gray-300 bg-gray-900 px-4 py-2.5 text-xs font-medium text-white shadow-md">
+    <span id="status-toast-msg">Updated</span>
   </div>
 
-  <!-- Executive README & Recommendations Modal -->
-  <div id="readme-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
-    <div class="glass-card relative max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-2xl p-6 sm:p-8 shadow-2xl">
-      <div class="flex items-start justify-between gap-4 border-b border-blue-400/20 pb-4">
+  <div id="notes-drawer" class="fixed inset-0 z-40 hidden">
+    <div id="notes-drawer-backdrop" onclick="toggleNotesDrawer(false)" class="fixed inset-0 bg-gray-900/30"></div>
+    <aside id="notes-drawer-panel" class="fixed top-0 right-0 z-50 h-full w-full max-w-lg translate-x-full overflow-y-auto border-l border-gray-200 bg-white p-6 shadow-xl">
+      <div class="flex items-start justify-between border-b border-gray-200 pb-4">
         <div>
-          <span class="inline-block rounded-full bg-blue-500/20 px-3 py-1 text-xs font-bold tracking-wider text-blue-300 uppercase">Assignment 3 • Deliverable Brief</span>
-          <h2 class="mt-2 text-xl sm:text-2xl font-extrabold text-white">Samsung Electronics — Executive BI Report &amp; Strategy</h2>
+          <p class="text-xs font-medium uppercase tracking-wider text-gray-500">Analyst Notes &amp; Scope</p>
+          <h2 class="mt-1 text-lg font-semibold text-gray-900">Samsung Commercial Review (2025–2026)</h2>
         </div>
-        <button onclick="toggleReadmeModal(false)" class="rounded-xl border border-slate-600/50 bg-slate-800/80 px-3 py-2 text-sm font-semibold text-slate-300 hover:border-blue-400 hover:text-white">✕ Close</button>
+        <button type="button" onclick="toggleNotesDrawer(false)" class="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50">
+          Close
+        </button>
       </div>
 
-      <div class="mt-5 space-y-5 text-sm leading-relaxed text-slate-300">
-        <div class="rounded-xl border border-blue-500/30 bg-blue-950/35 p-4">
-          <h3 class="font-bold text-white text-base mb-1">🧊 OLAP &amp; Decision Intelligence Architecture</h3>
-          <p>
-            This executive cockpit implements multidimensional <strong>OLAP Slicing &amp; Dicing</strong> across 4 business dimensions
-            (<strong>Fiscal Year × Global Region × Product Line × Sales Channel</strong>) over 42 global Samsung sales cohorts (2025–2026).
-            Every filter click dynamically recomputes KPI deltas, OLS regression ROAS trendlines, hierarchical drill-downs, and automated anomaly alerts.
+      <div class="mt-5 space-y-5 text-sm leading-relaxed text-gray-700">
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500">Analytical Scope</h3>
+          <p class="mt-1.5 text-gray-700">
+            This report tracks 42 regional-monthly commercial cohorts across five global regions, six product lines, and three sales channels from January 2025 through September 2026. All metrics recompute dynamically as dimensions are sliced or diced.
           </p>
         </div>
 
-        <div>
-          <h3 class="font-bold text-white text-base mb-3">💡 3 Actionable Executive Recommendations</h3>
-          <div class="grid gap-3 sm:grid-cols-3">
-            <div class="rounded-xl border border-emerald-500/30 bg-emerald-950/25 p-4">
-              <div class="text-xs font-bold text-emerald-400 uppercase mb-1">1. High-Margin Growth</div>
-              <h4 class="font-bold text-white mb-1">Scale Foldables &amp; S-Series Online</h4>
-              <p class="text-xs text-slate-300">Galaxy Z Foldables (35.8% avg margin) and Galaxy S Flagships (33.1% margin) generate the highest ROAS (~12x–14x) in Direct Online channels across Asia-Pacific and North America.</p>
+        <div class="border-t border-gray-100 pt-4">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500">Key Findings &amp; Recommendations</h3>
+          <div class="mt-3 space-y-3">
+            <div class="rounded-lg border border-gray-200 bg-gray-50/70 p-3.5">
+              <div class="text-xs font-semibold text-teal-800">01. Premium Portfolio &amp; Direct Channel</div>
+              <p class="mt-1 text-xs text-gray-600">
+                Galaxy Z Foldables and Galaxy S Flagship lines sustain operating margins above 32% with strong return on marketing spend in Asia-Pacific, North America, and Europe. Expanding direct online trade-in bundles supports margin resilience.
+              </p>
             </div>
-            <div class="rounded-xl border border-amber-500/30 bg-amber-950/25 p-4">
-              <div class="text-xs font-bold text-amber-400 uppercase mb-1">2. CSAT Risk Mitigation</div>
-              <h4 class="font-bold text-white mb-1">Audit Latin America Fulfillment</h4>
-              <p class="text-xs text-slate-300">Latin America Home Appliances &amp; Galaxy A Mid-Range dipped below 3.90 CSAT with 18% margins. Upgrading regional spare-parts logistics and warranty SLAs will protect repeat share.</p>
+            <div class="rounded-lg border border-gray-200 bg-gray-50/70 p-3.5">
+              <div class="text-xs font-semibold text-amber-800">02. Latin America Service &amp; Margin Watch</div>
+              <p class="mt-1 text-xs text-gray-600">
+                Customer satisfaction in Latin America has fallen below 4.00 in recent periods for Home Appliances and Galaxy A Mid-Range cohorts. Reviewing regional fulfillment lead times and warranty turnaround is recommended.
+              </p>
             </div>
-            <div class="rounded-xl border border-cyan-500/30 bg-cyan-950/25 p-4">
-              <div class="text-xs font-bold text-cyan-400 uppercase mb-1">3. Channel Mix Optimization</div>
-              <h4 class="font-bold text-white mb-1">Expand Carrier Trade-In Bundles</h4>
-              <p class="text-xs text-slate-300">Carrier/Retail financing in North America &amp; Europe sustains flagship ASP above $980 while insulating unit volume against mid-cycle seasonality.</p>
+            <div class="rounded-lg border border-gray-200 bg-gray-50/70 p-3.5">
+              <div class="text-xs font-semibold text-blue-800">03. Carrier &amp; Retail Balance</div>
+              <p class="mt-1 text-xs text-gray-600">
+                Carrier/Retail partnerships remain essential for flagship volume and display shipments in North America and Europe, complementing online growth without eroding average selling price.
+              </p>
             </div>
           </div>
         </div>
 
-        <div class="rounded-xl border border-slate-700/70 bg-slate-900/70 p-4">
-          <h3 class="font-bold text-white text-sm mb-2">🚀 GitHub Pages / Cloud Deployment Checklist</h3>
-          <ul class="list-disc pl-5 space-y-1 text-xs text-slate-300">
-            <li>Self-contained single-file architecture (zero hardcoded local paths, responsive across mobile, tablet, and desktop).</li>
-            <li>Interactive CSV export downloads the exact filtered OLAP slice for downstream auditing.</li>
-            <li>Ready for 1-click hosting on <strong>GitHub Pages</strong> (<code>index.html</code>) or portfolio showcase.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main Layout Wrapper -->
-  <div class="flex min-h-screen flex-col lg:flex-row">
-
-    <!-- ==================== LEFT OLAP SIDEBAR ==================== -->
-    <aside class="w-full lg:w-80 xl:w-88 shrink-0 border-b lg:border-b-0 lg:border-r border-blue-500/20 bg-slate-950/85 p-5 backdrop-blur-xl">
-      <!-- Brand Header -->
-      <div class="flex items-center justify-between lg:justify-start gap-3 pb-4 border-b border-blue-500/20">
-        <div class="flex items-center gap-3">
-          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 font-extrabold text-white shadow-lg shadow-blue-600/30">
-            S
-          </div>
-          <div>
-            <div class="text-xs font-extrabold tracking-widest text-blue-400 uppercase">SAMSUNG BI</div>
-            <div class="text-sm font-bold text-white">OLAP Slice &amp; Dice</div>
-          </div>
-        </div>
-        <button onclick="resetAllFilters()" class="lg:hidden rounded-xl border border-blue-400/40 bg-blue-600/20 px-3 py-2 text-xs font-bold text-blue-200 hover:bg-blue-600 hover:text-white">
-          ↺ Reset
-        </button>
-      </div>
-
-      <!-- Filter Controls -->
-      <div class="mt-5 space-y-5">
-        <!-- Filter 1: Fiscal Year -->
-        <div>
-          <div class="mb-2 flex items-center justify-between">
-            <span class="text-xs font-bold tracking-wider text-slate-300 uppercase">1. Fiscal Year</span>
-            <button onclick="selectAllInGroup('year')" class="text-[11px] font-semibold text-blue-400 hover:text-blue-300">Select All</button>
-          </div>
-          <div id="filter-year" class="flex flex-wrap gap-2"></div>
-        </div>
-
-        <!-- Filter 2: Global Region -->
-        <div>
-          <div class="mb-2 flex items-center justify-between">
-            <span class="text-xs font-bold tracking-wider text-slate-300 uppercase">2. Global Region</span>
-            <button onclick="selectAllInGroup('region')" class="text-[11px] font-semibold text-blue-400 hover:text-blue-300">Select All</button>
-          </div>
-          <div id="filter-region" class="flex flex-wrap gap-1.5"></div>
-        </div>
-
-        <!-- Filter 3: Product Line -->
-        <div>
-          <div class="mb-2 flex items-center justify-between">
-            <span class="text-xs font-bold tracking-wider text-slate-300 uppercase">3. Product Line</span>
-            <button onclick="selectAllInGroup('product')" class="text-[11px] font-semibold text-blue-400 hover:text-blue-300">Select All</button>
-          </div>
-          <div id="filter-product" class="flex flex-wrap gap-1.5"></div>
-        </div>
-
-        <!-- Filter 4: Sales Channel -->
-        <div>
-          <div class="mb-2 flex items-center justify-between">
-            <span class="text-xs font-bold tracking-wider text-slate-300 uppercase">4. Sales Channel</span>
-            <button onclick="selectAllInGroup('channel')" class="text-[11px] font-semibold text-blue-400 hover:text-blue-300">Select All</button>
-          </div>
-          <div id="filter-channel" class="flex flex-wrap gap-1.5"></div>
-        </div>
-
-        <!-- Sidebar Actions -->
-        <div class="pt-3 border-t border-blue-500/20 space-y-2.5">
-          <button onclick="resetAllFilters()" class="w-full rounded-xl border border-blue-400/40 bg-blue-600/20 px-4 py-2.5 text-xs font-bold text-blue-200 transition hover:bg-blue-600 hover:text-white">
-            ↺ Reset All OLAP Filters
-          </button>
-          <button onclick="downloadFilteredCSV()" class="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:brightness-110">
-            ⬇️ Download Filtered CSV
-          </button>
-          <button onclick="toggleReadmeModal(true)" class="w-full rounded-xl border border-slate-700 bg-slate-900/90 px-4 py-2.5 text-xs font-semibold text-slate-300 transition hover:border-cyan-400 hover:text-white">
-            📋 Executive Strategy &amp; README
-          </button>
-        </div>
-
-        <!-- Live Cube Slice Counter -->
-        <div class="rounded-xl border border-blue-500/20 bg-slate-900/70 p-3.5 text-xs text-slate-400">
-          <div class="flex items-center justify-between">
-            <span>Active OLAP Records:</span>
-            <span id="record-counter" class="font-extrabold text-cyan-400">42 / 42</span>
-          </div>
-          <div class="mt-1 text-[11px] text-slate-500">Tap pills above to toggle multi-dimensional sub-cubes.</div>
+        <div class="border-t border-gray-100 pt-4">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-gray-500">Methodology &amp; Export</h3>
+          <p class="mt-1.5 text-xs text-gray-600">
+            Operating margin is calculated as Net Operating Profit divided by Revenue. Marketing ROAS reflects Revenue divided by Marketing Spend. The scatter trendline uses ordinary least squares (OLS) linear regression over the active selection. Use the CSV export button at any time to download the filtered rows.
+          </p>
         </div>
       </div>
     </aside>
+  </div>
 
-    <!-- ==================== MAIN EXECUTIVE DASHBOARD STAGE ==================== -->
-    <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
-      <!-- Top Executive Header -->
-      <header class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="rounded-full bg-blue-600/25 border border-blue-400/40 px-3 py-0.5 text-[11px] font-extrabold tracking-wider text-blue-300 uppercase">BIDM Section 5 • Assignment 3</span>
-            <span class="rounded-full bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">● LIVE OLAP ENGINE</span>
-          </div>
-          <h1 class="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-            Samsung Electronics — <span class="bg-gradient-to-r from-blue-400 via-cyan-300 to-emerald-400 bg-clip-text text-transparent">Executive Sales BI Dashboard</span>
-          </h1>
-          <p class="mt-1 text-sm text-slate-400">Global Commercial Performance, Profitability, Marketing ROAS &amp; Regional CSAT (2025–2026)</p>
+  <header class="border-b border-gray-200 bg-white">
+    <div class="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-gray-500">
+          <span>Samsung Electronics</span>
+          <span class="text-gray-300">/</span>
+          <span>Global Commercial Analytics</span>
+          <span class="text-gray-300">/</span>
+          <span>2025–2026</span>
         </div>
+        <h1 class="mt-1 text-xl font-semibold tracking-tight text-gray-900 sm:text-2xl">
+          Samsung Global Sales — Executive BI Dashboard
+        </h1>
+      </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button onclick="toggleReadmeModal(true)" class="rounded-xl border border-blue-400/40 bg-blue-950/60 px-4 py-2.5 text-xs font-bold text-blue-200 hover:bg-blue-600 hover:text-white transition">
-            📑 Strategy Brief
-          </button>
-          <button onclick="downloadFilteredCSV()" class="rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-lg shadow-blue-600/30 hover:bg-blue-500 transition">
-            ⬇️ Export CSV
-          </button>
-        </div>
-      </header>
-
-      <!-- Empty Filter Guard Banner (Shown when 0 records match) -->
-      <div id="empty-state-banner" class="hidden rounded-2xl border border-amber-400/50 bg-amber-950/40 p-8 text-center backdrop-blur-md">
-        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/20 text-2xl">⚠️</div>
-        <h2 class="text-lg font-extrabold text-amber-200">Empty OLAP Sub-Cube Selected</h2>
-        <p class="mx-auto mt-1 max-w-md text-sm text-amber-100/80">
-          No Samsung sales records match your current filter combination. Select at least one option in every filter group or reset all filters.
-        </p>
-        <button onclick="resetAllFilters()" class="mt-4 rounded-xl bg-amber-500 px-5 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-amber-400 transition">
-          ↺ Restore Full 2025–2026 Dataset
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" onclick="toggleNotesDrawer(true)" class="rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50">
+          Analyst Notes &amp; Recommendations
+        </button>
+        <button type="button" onclick="exportFilteredCSV()" class="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-700">
+          Export Filtered CSV
         </button>
       </div>
+    </div>
+  </header>
 
-      <!-- Dashboard Content Container (Hidden when empty) -->
-      <div id="dashboard-content" class="space-y-6">
+  <div class="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+    <div class="flex flex-col gap-6 lg:flex-row lg:items-start">
 
-        <!-- 1. 4 Executive KPI Cards -->
-        <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <div class="glass-card rounded-2xl p-5 shadow-lg">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold tracking-wider text-slate-400 uppercase">Total Revenue</span>
-              <span class="rounded-lg bg-blue-500/20 px-2 py-0.5 text-xs font-bold text-blue-300">USD</span>
+      <aside class="report-card w-full shrink-0 p-5 lg:w-72">
+        <div class="flex items-center justify-between border-b border-gray-100 pb-3.5">
+          <div>
+            <h2 class="text-sm font-semibold text-gray-900">Dimension Filters</h2>
+            <p id="filter-count-label" class="mt-0.5 text-xs text-gray-500">42 of 42 cohorts shown</p>
+          </div>
+          <button type="button" onclick="resetFilters()" class="rounded-md border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100">
+            Reset
+          </button>
+        </div>
+
+        <div class="mt-4 space-y-5">
+          <div>
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-xs font-medium text-gray-700">Fiscal Year</span>
+              <button type="button" onclick="selectGroupAll('year')" class="text-[11px] font-medium text-blue-600 hover:text-blue-700">All</button>
             </div>
-            <div id="kpi-revenue" class="mt-2 text-2xl sm:text-3xl font-extrabold text-white">$0.0M</div>
-            <div id="kpi-revenue-delta" class="mt-1.5 text-xs font-bold text-emerald-400">▲ +0.0% YoY</div>
+            <div id="group-year" class="flex flex-wrap gap-1.5"></div>
           </div>
 
-          <div class="glass-card rounded-2xl p-5 shadow-lg">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold tracking-wider text-slate-400 uppercase">Net Operating Profit</span>
-              <span class="rounded-lg bg-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-300">EBIT</span>
+          <div class="border-t border-gray-100 pt-4">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-xs font-medium text-gray-700">Global Region</span>
+              <button type="button" onclick="selectGroupAll('region')" class="text-[11px] font-medium text-blue-600 hover:text-blue-700">All</button>
             </div>
-            <div id="kpi-profit" class="mt-2 text-2xl sm:text-3xl font-extrabold text-white">$0.0M</div>
-            <div id="kpi-profit-delta" class="mt-1.5 text-xs font-bold text-emerald-400">0.0% Operating Margin</div>
+            <div id="group-region" class="flex flex-wrap gap-1.5"></div>
           </div>
 
-          <div class="glass-card rounded-2xl p-5 shadow-lg">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold tracking-wider text-slate-400 uppercase">Total Shipments</span>
-              <span class="rounded-lg bg-cyan-500/20 px-2 py-0.5 text-xs font-bold text-cyan-300">UNITS</span>
+          <div class="border-t border-gray-100 pt-4">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-xs font-medium text-gray-700">Product Line</span>
+              <button type="button" onclick="selectGroupAll('product')" class="text-[11px] font-medium text-blue-600 hover:text-blue-700">All</button>
             </div>
-            <div id="kpi-units" class="mt-2 text-2xl sm:text-3xl font-extrabold text-white">0.00M</div>
-            <div id="kpi-units-delta" class="mt-1.5 text-xs font-bold text-cyan-300">Blended ASP: $0</div>
+            <div id="group-product" class="flex flex-wrap gap-1.5"></div>
           </div>
 
-          <div class="glass-card rounded-2xl p-5 shadow-lg">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold tracking-wider text-slate-400 uppercase">Customer CSAT</span>
-              <span class="rounded-lg bg-violet-500/20 px-2 py-0.5 text-xs font-bold text-violet-300">NPS / 5</span>
+          <div class="border-t border-gray-100 pt-4">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-xs font-medium text-gray-700">Sales Channel</span>
+              <button type="button" onclick="selectGroupAll('channel')" class="text-[11px] font-medium text-blue-600 hover:text-blue-700">All</button>
             </div>
-            <div id="kpi-csat" class="mt-2 text-2xl sm:text-3xl font-extrabold text-white">⭐ 0.00 / 5.0</div>
-            <div id="kpi-csat-delta" class="mt-1.5 text-xs font-bold text-emerald-400">Target ≥ 4.30</div>
+            <div id="group-channel" class="flex flex-wrap gap-1.5"></div>
           </div>
-        </section>
+        </div>
+      </aside>
 
-        <!-- 2. Automated Business Insight Engine Banners -->
-        <section class="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div id="insight-top-performer" class="rounded-2xl border border-emerald-500/35 bg-emerald-950/30 p-4 text-sm text-emerald-100 backdrop-blur-md"></div>
-          <div id="insight-action-alert" class="rounded-2xl border border-amber-500/35 bg-amber-950/30 p-4 text-sm text-amber-100 backdrop-blur-md"></div>
-        </section>
+      <main class="min-w-0 flex-1 space-y-6">
 
-        <!-- 3. Charts Row 1: Dual-Axis Trend & Ranked Product Line Bar -->
-        <section class="grid grid-cols-1 gap-5 xl:grid-cols-12">
-          <div class="glass-card rounded-2xl p-5 xl:col-span-7">
-            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="text-base font-bold text-white">📈 Monthly Revenue ($M) vs. Profit Margin %</h2>
-                <p class="text-xs text-slate-400">Dual-axis executive trajectory across selected cohorts</p>
+        <div id="empty-guard" class="report-card hidden p-10 text-center">
+          <h2 class="text-base font-semibold text-gray-900">No records match the selected filters</h2>
+          <p class="mx-auto mt-1 max-w-md text-xs text-gray-500">
+            At least one option must be active in each dimension to display metrics and charts. Reset filters to view the full dataset.
+          </p>
+          <button type="button" onclick="resetFilters()" class="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-700">
+            Reset All Filters
+          </button>
+        </div>
+
+        <div id="dashboard-body" class="space-y-6">
+
+          <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="report-card p-5">
+              <div class="text-xs font-medium text-gray-500">Total Revenue</div>
+              <div id="kpi-rev" class="mt-2 text-2xl font-semibold tracking-tight text-gray-900 tabular-nums">$0.0M</div>
+              <div id="kpi-rev-delta" class="mt-1.5 text-xs font-medium text-teal-700">—</div>
+            </div>
+
+            <div class="report-card p-5">
+              <div class="text-xs font-medium text-gray-500">Net Operating Profit</div>
+              <div id="kpi-profit" class="mt-2 text-2xl font-semibold tracking-tight text-gray-900 tabular-nums">$0.0M</div>
+              <div id="kpi-profit-delta" class="mt-1.5 text-xs font-medium text-gray-600">—</div>
+            </div>
+
+            <div class="report-card p-5">
+              <div class="text-xs font-medium text-gray-500">Unit Shipments</div>
+              <div id="kpi-units" class="mt-2 text-2xl font-semibold tracking-tight text-gray-900 tabular-nums">0.00M</div>
+              <div id="kpi-units-delta" class="mt-1.5 text-xs font-medium text-gray-600">—</div>
+            </div>
+
+            <div class="report-card p-5">
+              <div class="text-xs font-medium text-gray-500">Customer Satisfaction</div>
+              <div id="kpi-csat" class="mt-2 text-2xl font-semibold tracking-tight text-gray-900 tabular-nums">0.00 / 5.0</div>
+              <div id="kpi-csat-delta" class="mt-1.5 text-xs font-medium text-gray-600">—</div>
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div id="note-leader" class="report-card border-l-4 border-l-teal-600 p-4 text-xs leading-relaxed text-gray-700 sm:text-sm"></div>
+            <div id="note-watch" class="report-card border-l-4 border-l-amber-600 p-4 text-xs leading-relaxed text-gray-700 sm:text-sm"></div>
+          </section>
+
+          <section class="grid grid-cols-1 gap-5 xl:grid-cols-12">
+            <div class="report-card p-5 xl:col-span-7">
+              <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-semibold text-gray-900">Monthly Revenue ($M) and Operating Margin (%)</h2>
+                  <p class="text-xs text-gray-500">Monthly revenue bars paired with operating profit margin trend</p>
+                </div>
               </div>
-              <span class="rounded-lg bg-blue-500/15 px-2.5 py-1 text-[11px] font-semibold text-blue-300">Unified Hover</span>
+              <div id="plot-monthly-trend" class="h-[320px] w-full"></div>
             </div>
-            <div id="chart-dual-trend" class="h-[340px] w-full"></div>
-          </div>
 
-          <div class="glass-card rounded-2xl p-5 xl:col-span-5">
-            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="text-base font-bold text-white">📊 Product Line Scale vs. Margin %</h2>
-                <p class="text-xs text-slate-400">Ranked revenue ($M) color-encoded by operating margin</p>
+            <div class="report-card p-5 xl:col-span-5">
+              <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-semibold text-gray-900">Product Line Revenue by Margin (%)</h2>
+                  <p class="text-xs text-gray-500">Ranked revenue scale shaded by operating margin</p>
+                </div>
               </div>
-              <span class="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">2-KPI Encoding</span>
+              <div id="plot-product-bar" class="h-[320px] w-full"></div>
             </div>
-            <div id="chart-product-bar" class="h-[340px] w-full"></div>
-          </div>
-        </section>
+          </section>
 
-        <!-- 4. Charts Row 2: 4D Marketing ROAS Bubble Scatter + Sunburst Drill-Down -->
-        <section class="grid grid-cols-1 gap-5 xl:grid-cols-12">
-          <div class="glass-card rounded-2xl p-5 xl:col-span-7">
-            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="text-base font-bold text-white">🎯 Marketing Spend vs. Revenue (Bubble = Profit)</h2>
-                <p class="text-xs text-slate-400">4D efficiency view with live OLS linear trendline &amp; R² score</p>
+          <section class="grid grid-cols-1 gap-5 xl:grid-cols-12">
+            <div class="report-card p-5 xl:col-span-7">
+              <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-semibold text-gray-900">Marketing Spend vs. Revenue (Bubble Size = Profit)</h2>
+                  <p class="text-xs text-gray-500">Cohort efficiency with ordinary least squares (OLS) regression line</p>
+                </div>
+                <span id="ols-r2-label" class="rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 tabular-nums">R² = —</span>
               </div>
-              <span id="ols-badge" class="rounded-lg bg-cyan-500/15 px-2.5 py-1 text-[11px] font-bold text-cyan-300">OLS R² = 0.00</span>
+              <div id="plot-roas-scatter" class="h-[340px] w-full"></div>
             </div>
-            <div id="chart-roas-scatter" class="h-[360px] w-full"></div>
-          </div>
 
-          <div class="glass-card rounded-2xl p-5 xl:col-span-5">
-            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="text-base font-bold text-white">🌐 OLAP Drill-Down: Region → Channel → Line</h2>
-                <p class="text-xs text-slate-400">Click any ring segment to zoom into channel &amp; product mix</p>
+            <div class="report-card p-5 xl:col-span-5">
+              <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-semibold text-gray-900">Hierarchical Mix: Region, Channel &amp; Product</h2>
+                  <p class="text-xs text-gray-500">Click any segment to drill down into sub-categories</p>
+                </div>
               </div>
-              <span class="rounded-lg bg-violet-500/15 px-2.5 py-1 text-[11px] font-semibold text-violet-300">Interactive Sunburst</span>
+              <div id="plot-sunburst" class="h-[340px] w-full"></div>
             </div>
-            <div id="chart-sunburst" class="h-[360px] w-full"></div>
-          </div>
-        </section>
+          </section>
 
-        <!-- 5. Executive Regional Scorecard Table with Sparklines -->
-        <section class="glass-card rounded-2xl p-5 shadow-xl">
-          <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 class="text-base sm:text-lg font-bold text-white">🏆 Executive Regional Scorecard &amp; Period Sparklines</h2>
-              <p class="text-xs text-slate-400">Multi-metric comparison with inline revenue progress bars and chronological trajectory</p>
+          <section class="report-card p-5">
+            <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 class="text-sm font-semibold text-gray-900">Regional Performance Scorecard</h2>
+                <p class="text-xs text-gray-500">Summary metrics, relative revenue share, and chronological sales sparklines</p>
+              </div>
+              <button type="button" onclick="exportFilteredCSV()" class="self-start rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 sm:self-auto">
+                Download CSV (<span id="export-count" class="tabular-nums">42</span> rows)
+              </button>
             </div>
-            <button onclick="downloadFilteredCSV()" class="self-start sm:self-auto rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500 hover:text-slate-950 transition">
-              ⬇️ Download Filtered CSV (<span id="csv-row-count">42</span> rows)
-            </button>
-          </div>
 
-          <div class="overflow-x-auto rounded-xl border border-blue-500/20 bg-slate-950/65">
-            <table class="w-full min-w-[680px] text-left text-sm">
-              <thead class="bg-blue-950/70 text-xs font-bold tracking-wider text-blue-200 uppercase">
-                <tr>
-                  <th class="px-4 py-3.5">Global Region</th>
-                  <th class="px-4 py-3.5">Revenue Share &amp; Scale ($M)</th>
-                  <th class="px-4 py-3.5">Net Profit</th>
-                  <th class="px-4 py-3.5">Margin %</th>
-                  <th class="px-4 py-3.5">Shipments</th>
-                  <th class="px-4 py-3.5">Avg CSAT</th>
-                  <th class="px-4 py-3.5">Period Sales Sparkline</th>
-                </tr>
-              </thead>
-              <tbody id="scorecard-tbody" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
-            </table>
-          </div>
-        </section>
+            <div class="overflow-x-auto rounded-lg border border-gray-200">
+              <table class="w-full min-w-[660px] border-collapse text-left text-xs sm:text-sm">
+                <thead class="border-b border-gray-200 bg-gray-50 text-xs font-medium text-gray-600">
+                  <tr>
+                    <th class="px-4 py-3">Region</th>
+                    <th class="px-4 py-3">Revenue ($M)</th>
+                    <th class="px-4 py-3">Operating Profit</th>
+                    <th class="px-4 py-3">Margin %</th>
+                    <th class="px-4 py-3">Shipments</th>
+                    <th class="px-4 py-3">Avg CSAT</th>
+                    <th class="px-4 py-3">Period Trend</th>
+                  </tr>
+                </thead>
+                <tbody id="scorecard-body" class="divide-y divide-gray-100 bg-white text-gray-800"></tbody>
+              </table>
+            </div>
+          </section>
 
-      </div>
-    </main>
+        </div>
+      </main>
+    </div>
   </div>
 
   <script>
-    // =========================================================================
-    // 1. EMBEDDED SAMSUNG ELECTRONICS GLOBAL SALES DATASET (2025 - 2026)
-    // =========================================================================
-    const SAMSUNG_RAW_DATA = [
+    
+    const SALES_DATA = [
       { Date: "2025-01-15", Year: 2025, Quarter: "2025-Q1", YearMonth: "2025-01", Region: "Asia-Pacific", Product_Line: "Galaxy S Flagship", Channel: "Online", Units_Sold: 420000, Revenue_USD_M: 399.0, Profit_USD_M: 127.7, Marketing_Spend_USD_M: 28.5, Customer_Rating: 4.65 },
       { Date: "2025-01-20", Year: 2025, Quarter: "2025-Q1", YearMonth: "2025-01", Region: "North America", Product_Line: "Galaxy S Flagship", Channel: "Carrier/Retail", Units_Sold: 380000, Revenue_USD_M: 380.0, Profit_USD_M: 125.4, Marketing_Spend_USD_M: 31.0, Customer_Rating: 4.58 },
       { Date: "2025-02-12", Year: 2025, Quarter: "2025-Q1", YearMonth: "2025-02", Region: "Europe", Product_Line: "Galaxy A Mid-Range", Channel: "Retail Store", Units_Sold: 610000, Revenue_USD_M: 213.5, Profit_USD_M: 44.8, Marketing_Spend_USD_M: 14.2, Customer_Rating: 4.32 },
@@ -437,276 +390,246 @@
       { Date: "2026-08-29", Year: 2026, Quarter: "2026-Q3", YearMonth: "2026-08", Region: "Middle East & Africa", Product_Line: "Galaxy A Mid-Range", Channel: "Online", Units_Sold: 670000, Revenue_USD_M: 234.5, Profit_USD_M: 53.9, Marketing_Spend_USD_M: 14.0, Customer_Rating: 4.46 },
       { Date: "2026-09-12", Year: 2026, Quarter: "2026-Q3", YearMonth: "2026-09", Region: "Asia-Pacific", Product_Line: "Galaxy A Mid-Range", Channel: "Retail Store", Units_Sold: 780000, Revenue_USD_M: 280.8, Profit_USD_M: 61.8, Marketing_Spend_USD_M: 17.1, Customer_Rating: 4.48 },
       { Date: "2026-09-24", Year: 2026, Quarter: "2026-Q3", YearMonth: "2026-09", Region: "Europe", Product_Line: "Galaxy Tab & Wearables", Channel: "Online", Units_Sold: 345000, Revenue_USD_M: 158.7, Profit_USD_M: 49.2, Marketing_Spend_USD_M: 11.0, Customer_Rating: 4.56 }
-    ].map(row => ({
-      ...row,
-      Profit_Margin_Pct: Number(((row.Profit_USD_M / row.Revenue_USD_M) * 100).toFixed(2)),
-      ROAS: Number((row.Revenue_USD_M / row.Marketing_Spend_USD_M).toFixed(2))
+    ].map(r => ({
+      ...r,
+      Profit_Margin_Pct: Number(((r.Profit_USD_M / r.Revenue_USD_M) * 100).toFixed(2)),
+      ROAS: Number((r.Revenue_USD_M / r.Marketing_Spend_USD_M).toFixed(2))
     }));
 
-    // =========================================================================
-    // 2. OLAP FILTER STATE & OPTIONS
-    // =========================================================================
-    const FILTER_OPTIONS = {
+    
+    
+    const DIMENSIONS = {
       year: [2025, 2026],
       region: ["Asia-Pacific", "North America", "Europe", "Middle East & Africa", "Latin America"],
       product: ["Galaxy S Flagship", "Galaxy Z Foldables", "Galaxy A Mid-Range", "Smart TVs & Displays", "Home Appliances", "Galaxy Tab & Wearables"],
       channel: ["Online", "Carrier/Retail", "Retail Store"]
     };
 
-    const state = {
-      year: new Set(FILTER_OPTIONS.year),
-      region: new Set(FILTER_OPTIONS.region),
-      product: new Set(FILTER_OPTIONS.product),
-      channel: new Set(FILTER_OPTIONS.channel)
+    const filterState = {
+      year: new Set(DIMENSIONS.year),
+      region: new Set(DIMENSIONS.region),
+      product: new Set(DIMENSIONS.product),
+      channel: new Set(DIMENSIONS.channel)
     };
 
-    const PRODUCT_COLORS = {
-      "Galaxy S Flagship": "#3B82F6",
-      "Galaxy Z Foldables": "#8B5CF6",
-      "Galaxy A Mid-Range": "#06B6D4",
-      "Smart TVs & Displays": "#F59E0B",
-      "Home Appliances": "#EC4899",
-      "Galaxy Tab & Wearables": "#10B981"
+    const PRODUCT_PALETTE = {
+      "Galaxy S Flagship": "#2563EB",
+      "Galaxy Z Foldables": "#0F766E",
+      "Galaxy A Mid-Range": "#4F46E5",
+      "Smart TVs & Displays": "#0284C7",
+      "Home Appliances": "#64748B",
+      "Galaxy Tab & Wearables": "#0D9488"
     };
 
-    // =========================================================================
-    // 3. FILTER UI RENDERING & EVENT HANDLERS
-    // =========================================================================
-    function renderFilterPills() {
-      const mapping = [
-        { key: 'year', elId: 'filter-year', field: 'Year' },
-        { key: 'region', elId: 'filter-region', field: 'Region' },
-        { key: 'product', elId: 'filter-product', field: 'Product_Line' },
-        { key: 'channel', elId: 'filter-channel', field: 'Channel' }
+    const PLOTLY_CFG = { responsive: true, displayModeBar: false };
+
+    
+    
+    function renderFilterControls() {
+      const groups = [
+        { key: 'year', targetId: 'group-year' },
+        { key: 'region', targetId: 'group-region' },
+        { key: 'product', targetId: 'group-product' },
+        { key: 'channel', targetId: 'group-channel' }
       ];
 
-      mapping.forEach(({ key, elId }) => {
-        const container = document.getElementById(elId);
-        container.innerHTML = '';
-        FILTER_OPTIONS[key].forEach(val => {
+      groups.forEach(({ key, targetId }) => {
+        const el = document.getElementById(targetId);
+        el.innerHTML = '';
+        DIMENSIONS[key].forEach(option => {
           const btn = document.createElement('button');
-          const isActive = state[key].has(val);
           btn.type = 'button';
-          btn.className = `filter-pill rounded-xl border px-3 py-1.5 text-xs font-semibold ${isActive ? 'active' : ''}`;
-          btn.textContent = val;
-          btn.onclick = () => {
-            if (state[key].has(val)) state[key].delete(val);
-            else state[key].add(val);
-            updateDashboard();
-          };
-          container.appendChild(btn);
+          const selected = filterState[key].has(option);
+          btn.className = `filter-chip rounded-md border px-2.5 py-1 text-xs ${selected ? 'is-selected' : ''}`;
+          btn.textContent = String(option);
+          btn.addEventListener('click', () => {
+            if (filterState[key].has(option)) {
+              filterState[key].delete(option);
+            } else {
+              filterState[key].add(option);
+            }
+            refreshAll();
+          });
+          el.appendChild(btn);
         });
       });
     }
 
-    function selectAllInGroup(groupKey) {
-      state[groupKey] = new Set(FILTER_OPTIONS[groupKey]);
-      updateDashboard();
+    function selectGroupAll(key) {
+      filterState[key] = new Set(DIMENSIONS[key]);
+      refreshAll();
     }
 
-    function resetAllFilters() {
-      Object.keys(FILTER_OPTIONS).forEach(k => {
-        state[k] = new Set(FILTER_OPTIONS[k]);
+    function resetFilters() {
+      Object.keys(DIMENSIONS).forEach(key => {
+        filterState[key] = new Set(DIMENSIONS[key]);
       });
-      updateDashboard();
-      showToast('↺', 'All OLAP dimensions restored to full 2025–2026 scope');
+      refreshAll();
+      showToast('Filters reset to full 2025–2026 dataset');
     }
 
-    function getFilteredData() {
-      return SAMSUNG_RAW_DATA.filter(r =>
-        state.year.has(r.Year) &&
-        state.region.has(r.Region) &&
-        state.product.has(r.Product_Line) &&
-        state.channel.has(r.Channel)
+    function getActiveRows() {
+      return SALES_DATA.filter(row =>
+        filterState.year.has(row.Year) &&
+        filterState.region.has(row.Region) &&
+        filterState.product.has(row.Product_Line) &&
+        filterState.channel.has(row.Channel)
       );
     }
 
-    // =========================================================================
-    // 4. STATISTICAL & AGGREGATION HELPERS
-    // =========================================================================
-    function computeOLS(xs, ys) {
+    
+    function fitOLS(xs, ys) {
       const n = xs.length;
       if (n < 2) return null;
-      const meanX = xs.reduce((a, b) => a + b, 0) / n;
-      const meanY = ys.reduce((a, b) => a + b, 0) / n;
-      let num = 0, denX = 0, denY = 0;
+      const mx = xs.reduce((a, b) => a + b, 0) / n;
+      const my = ys.reduce((a, b) => a + b, 0) / n;
+      let cov = 0, varX = 0, varY = 0;
       for (let i = 0; i < n; i++) {
-        const dx = xs[i] - meanX;
-        const dy = ys[i] - meanY;
-        num += dx * dy;
-        denX += dx * dx;
-        denY += dy * dy;
+        const dx = xs[i] - mx;
+        const dy = ys[i] - my;
+        cov += dx * dy;
+        varX += dx * dx;
+        varY += dy * dy;
       }
-      if (denX === 0) return null;
-      const slope = num / denX;
-      const intercept = meanY - slope * meanX;
-      const r2 = denY === 0 ? 1 : (num * num) / (denX * denY);
-      const minX = Math.min(...xs);
-      const maxX = Math.max(...xs);
+      if (varX === 0) return null;
+      const slope = cov / varX;
+      const intercept = my - slope * mx;
+      const r2 = varY === 0 ? 1 : Math.max(0, Math.min(1, (cov * cov) / (varX * varY)));
+      const xMin = Math.min(...xs);
+      const xMax = Math.max(...xs);
       return {
-        x: [minX, maxX],
-        y: [slope * minX + intercept, slope * maxX + intercept],
-        r2: Math.max(0, Math.min(1, r2))
+        x: [xMin, xMax],
+        y: [slope * xMin + intercept, slope * xMax + intercept],
+        r2
       };
     }
 
-    function buildSparklineSVG(values, color = '#38BDF8') {
-      if (!values || values.length === 0) return '';
+    function renderSparkline(values, strokeColor = '#2563EB') {
+      if (!values || values.length === 0) return '<span class="text-gray-400">—</span>';
       if (values.length === 1) {
-        return `<svg width="96" height="26" viewBox="0 0 96 26"><circle cx="48" cy="13" r="3.5" fill="${color}"/></svg>`;
+        return `<svg width="88" height="22" viewBox="0 0 88 22"><circle cx="44" cy="11" r="3" fill="${strokeColor}"/></svg>`;
       }
       const min = Math.min(...values);
       const max = Math.max(...values);
-      const span = max - min || 1;
-      const w = 96, h = 26, pad = 3;
-      const pts = values.map((v, i) => {
-        const x = pad + (i / (values.length - 1)) * (w - pad * 2);
-        const y = h - pad - ((v - min) / span) * (h - pad * 2);
+      const range = max - min || 1;
+      const w = 88, h = 22, pad = 2.5;
+      const coords = values.map((v, idx) => {
+        const x = pad + (idx / (values.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((v - min) / range) * (h - pad * 2);
         return `${x.toFixed(1)},${y.toFixed(1)}`;
-      }).join(' ');
-      const lastPt = pts.split(' ').pop().split(',');
+      });
+      const [lastX, lastY] = coords[coords.length - 1].split(',');
       return `
-        <svg width="96" height="26" viewBox="0 0 96 26" class="overflow-visible">
-          <polyline fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
-          <circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="3" fill="${color}" />
+        <svg width="88" height="22" viewBox="0 0 88 22" class="block">
+          <polyline fill="none" stroke="${strokeColor}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${coords.join(' ')}" />
+          <circle cx="${lastX}" cy="${lastY}" r="2.6" fill="${strokeColor}" />
         </svg>
       `;
     }
 
-    // =========================================================================
-    // 5. MAIN DASHBOARD RENDER PIPELINE
-    // =========================================================================
-    function updateDashboard() {
-      renderFilterPills();
-      const filtered = getFilteredData();
+    
+    
+    function refreshAll() {
+      renderFilterControls();
+      const rows = getActiveRows();
 
-      document.getElementById('record-counter').textContent = `${filtered.length} / ${SAMSUNG_RAW_DATA.length}`;
-      document.getElementById('csv-row-count').textContent = filtered.length;
+      document.getElementById('filter-count-label').textContent = `${rows.length} of ${SALES_DATA.length} cohorts shown`;
+      document.getElementById('export-count').textContent = String(rows.length);
 
-      const emptyBanner = document.getElementById('empty-state-banner');
-      const dashContent = document.getElementById('dashboard-content');
+      const emptyGuard = document.getElementById('empty-guard');
+      const dashBody = document.getElementById('dashboard-body');
 
-      if (filtered.length === 0) {
-        emptyBanner.classList.remove('hidden');
-        dashContent.classList.add('hidden');
+      if (rows.length === 0) {
+        emptyGuard.classList.remove('hidden');
+        dashBody.classList.add('hidden');
         return;
       }
-      emptyBanner.classList.add('hidden');
-      dashContent.classList.remove('hidden');
+      emptyGuard.classList.add('hidden');
+      dashBody.classList.remove('hidden');
 
-      renderKPIsAndInsights(filtered);
-      renderDualTrendChart(filtered);
-      renderProductBarChart(filtered);
-      renderRoasScatterChart(filtered);
-      renderSunburstChart(filtered);
-      renderScorecardTable(filtered);
+      updateKPIsAndNotes(rows);
+      updateMonthlyTrendPlot(rows);
+      updateProductBarPlot(rows);
+      updateRoasScatterPlot(rows);
+      updateSunburstPlot(rows);
+      updateScorecard(rows);
     }
 
-    function renderKPIsAndInsights(filtered) {
-      const totalRev = filtered.reduce((s, r) => s + r.Revenue_USD_M, 0);
-      const totalProfit = filtered.reduce((s, r) => s + r.Profit_USD_M, 0);
-      const totalUnits = filtered.reduce((s, r) => s + r.Units_Sold, 0);
-      const unitsM = totalUnits / 1_000_000;
-      const marginPct = (totalProfit / totalRev) * 100;
-      const avgCsat = filtered.reduce((s, r) => s + r.Customer_Rating, 0) / filtered.length;
-      const asp = totalUnits > 0 ? (totalRev * 1_000_000) / totalUnits : 0;
+    function updateKPIsAndNotes(rows) {
+      const rev = rows.reduce((s, r) => s + r.Revenue_USD_M, 0);
+      const profit = rows.reduce((s, r) => s + r.Profit_USD_M, 0);
+      const units = rows.reduce((s, r) => s + r.Units_Sold, 0);
+      const unitsM = units / 1_000_000;
+      const margin = (profit / rev) * 100;
+      const csat = rows.reduce((s, r) => s + r.Customer_Rating, 0) / rows.length;
+      const asp = units > 0 ? (rev * 1_000_000) / units : 0;
 
-      // YoY delta (Comparing Q1-Q3 2026 vs Q1-Q3 2025 for fair apples-to-apples or full filtered years)
-      const rev2025 = filtered.filter(r => r.Year === 2025 && ['2025-Q1', '2025-Q2', '2025-Q3'].includes(r.Quarter))
+      const q13_2025 = rows.filter(r => r.Year === 2025 && ['2025-Q1', '2025-Q2', '2025-Q3'].includes(r.Quarter))
         .reduce((s, r) => s + r.Revenue_USD_M, 0);
-      const rev2026 = filtered.filter(r => r.Year === 2026)
+      const q13_2026 = rows.filter(r => r.Year === 2026 && ['2026-Q1', '2026-Q2', '2026-Q3'].includes(r.Quarter))
         .reduce((s, r) => s + r.Revenue_USD_M, 0);
 
-      const revDeltaEl = document.getElementById('kpi-revenue-delta');
-      if (rev2025 > 0 && rev2026 > 0) {
-        const yoy = ((rev2026 - rev2025) / rev2025) * 100;
-        revDeltaEl.textContent = `${yoy >= 0 ? '▲ +' : '▼ '}${yoy.toFixed(1)}% YoY (9M Comp)`;
-        revDeltaEl.className = `mt-1.5 text-xs font-bold ${yoy >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      const revDelta = document.getElementById('kpi-rev-delta');
+      if (q13_2025 > 0 && q13_2026 > 0) {
+        const diffPct = ((q13_2026 - q13_2025) / q13_2025) * 100;
+        revDelta.textContent = `${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)}% vs 9M 2025`;
+        revDelta.className = `mt-1.5 text-xs font-medium ${diffPct >= 0 ? 'text-teal-700' : 'text-amber-700'}`;
       } else {
-        revDeltaEl.textContent = `● ${filtered.length} Active Cohort Slices`;
-        revDeltaEl.className = 'mt-1.5 text-xs font-bold text-blue-300';
+        revDelta.textContent = `${rows.length} active cohorts`;
+        revDelta.className = 'mt-1.5 text-xs font-medium text-gray-500';
       }
 
-      document.getElementById('kpi-revenue').textContent = `$${totalRev.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}M`;
-      document.getElementById('kpi-profit').textContent = `$${totalProfit.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}M`;
-      document.getElementById('kpi-profit-delta').textContent = `${marginPct.toFixed(1)}% Operating Margin`;
+      document.getElementById('kpi-rev').textContent = `$${rev.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}M`;
+      document.getElementById('kpi-profit').textContent = `$${profit.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}M`;
+      document.getElementById('kpi-profit-delta').textContent = `${margin.toFixed(1)}% operating margin`;
       document.getElementById('kpi-units').textContent = `${unitsM.toFixed(2)}M`;
       document.getElementById('kpi-units-delta').textContent = `Blended ASP: $${Math.round(asp).toLocaleString('en-US')}`;
-      document.getElementById('kpi-csat').textContent = `⭐ ${avgCsat.toFixed(2)} / 5.0`;
+      document.getElementById('kpi-csat').textContent = `${csat.toFixed(2)} / 5.0`;
 
-      const csatDeltaEl = document.getElementById('kpi-csat-delta');
-      if (avgCsat >= 4.3) {
-        csatDeltaEl.textContent = `▲ +${(avgCsat - 4.3).toFixed(2)} vs 4.30 Benchmark`;
-        csatDeltaEl.className = 'mt-1.5 text-xs font-bold text-emerald-400';
-      } else {
-        csatDeltaEl.textContent = `▼ ${(avgCsat - 4.3).toFixed(2)} Below 4.30 Benchmark`;
-        csatDeltaEl.className = 'mt-1.5 text-xs font-bold text-amber-400';
-      }
+      const csatDelta = document.getElementById('kpi-csat-delta');
+      const gap = csat - 4.30;
+      csatDelta.textContent = `${gap >= 0 ? '+' : ''}${gap.toFixed(2)} vs 4.30 target`;
+      csatDelta.className = `mt-1.5 text-xs font-medium ${gap >= 0 ? 'text-teal-700' : 'text-amber-700'}`;
 
-      // Automated Insight Callouts
-      const regTotals = {};
-      filtered.forEach(r => { regTotals[r.Region] = (regTotals[r.Region] || 0) + r.Revenue_USD_M; });
-      const topReg = Object.entries(regTotals).sort((a, b) => b[1] - a[1])[0];
-      const topShare = ((topReg[1] / totalRev) * 100).toFixed(1);
+      const byRegion = {};
+      rows.forEach(r => { byRegion[r.Region] = (byRegion[r.Region] || 0) + r.Revenue_USD_M; });
+      const [topRegion, topVal] = Object.entries(byRegion).sort((a, b) => b[1] - a[1])[0];
+      const topPct = ((topVal / rev) * 100).toFixed(1);
 
-      document.getElementById('insight-top-performer').innerHTML = `
-        <div class="flex items-start gap-3">
-          <span class="text-xl">🏆</span>
-          <div>
-            <div class="font-extrabold text-emerald-300">Top Performing Region: ${topReg[0]}</div>
-            <p class="mt-0.5 text-xs sm:text-sm text-emerald-100/90">
-              Leads selected scope with <strong>$${topReg[1].toFixed(1)}M</strong> revenue (<strong>${topShare}%</strong> global share).
-              Direct Online flagship &amp; foldable demand continues to expand operating margins.
-            </p>
-          </div>
-        </div>
+      document.getElementById('note-leader').innerHTML = `
+        <span class="font-semibold text-gray-900">Regional Leader — ${topRegion}:</span>
+        Accounts for <span class="font-semibold text-teal-800">$${topVal.toFixed(1)}M</span> (${topPct}% of selected revenue), anchored by flagship and digital channel demand.
       `;
 
-      const lowCsat = filtered.filter(r => r.Customer_Rating < 4.0).sort((a, b) => a.Customer_Rating - b.Customer_Rating);
-      const alertBox = document.getElementById('insight-action-alert');
-      if (lowCsat.length > 0) {
-        const w = lowCsat[0];
-        alertBox.className = 'rounded-2xl border border-amber-500/45 bg-amber-950/35 p-4 text-sm text-amber-100 backdrop-blur-md';
-        alertBox.innerHTML = `
-          <div class="flex items-start gap-3">
-            <span class="text-xl">⚠️</span>
-            <div>
-              <div class="font-extrabold text-amber-300">Action Needed: CSAT Alert (${lowCsat.length} cohort${lowCsat.length > 1 ? 's' : ''} &lt; 4.00)</div>
-              <p class="mt-0.5 text-xs sm:text-sm text-amber-100/90">
-                <strong>${w.Region} — ${w.Product_Line}</strong> dipped to <strong>⭐ ${w.Customer_Rating.toFixed(2)}</strong> in <strong>${w.YearMonth}</strong> (${w.Profit_Margin_Pct.toFixed(1)}% margin).
-                Recommend delivery SLA &amp; warranty support review.
-              </p>
-            </div>
-          </div>
+      const watchlist = rows.filter(r => r.Customer_Rating < 4.0).sort((a, b) => a.Customer_Rating - b.Customer_Rating);
+      const watchEl = document.getElementById('note-watch');
+      if (watchlist.length > 0) {
+        const lowest = watchlist[0];
+        watchEl.className = 'report-card border-l-4 border-l-amber-600 p-4 text-xs leading-relaxed text-gray-700 sm:text-sm';
+        watchEl.innerHTML = `
+          <span class="font-semibold text-gray-900">Service Watch (${watchlist.length} cohort${watchlist.length > 1 ? 's' : ''} &lt; 4.00 CSAT):</span>
+          <span class="font-medium text-amber-800">${lowest.Region} — ${lowest.Product_Line}</span> recorded <span class="font-semibold">${lowest.Customer_Rating.toFixed(2)}</span> in ${lowest.YearMonth} (${lowest.Profit_Margin_Pct.toFixed(1)}% margin).
         `;
       } else {
-        alertBox.className = 'rounded-2xl border border-cyan-500/35 bg-cyan-950/30 p-4 text-sm text-cyan-100 backdrop-blur-md';
-        alertBox.innerHTML = `
-          <div class="flex items-start gap-3">
-            <span class="text-xl">✅</span>
-            <div>
-              <div class="font-extrabold text-cyan-300">Customer Satisfaction Healthy Across Selection</div>
-              <p class="mt-0.5 text-xs sm:text-sm text-cyan-100/90">
-                Every active region and product line exceeds the <strong>4.00 CSAT</strong> threshold with strong blended ROAS.
-              </p>
-            </div>
-          </div>
+        watchEl.className = 'report-card border-l-4 border-l-blue-600 p-4 text-xs leading-relaxed text-gray-700 sm:text-sm';
+        watchEl.innerHTML = `
+          <span class="font-semibold text-gray-900">Satisfaction Status:</span>
+          All selected cohorts maintain ratings at or above 4.00 across active channels.
         `;
       }
     }
 
-    const PLOTLY_CONFIG = { responsive: true, displayModeBar: false };
-
-    function renderDualTrendChart(filtered) {
-      const byMonth = {};
-      filtered.forEach(r => {
-        if (!byMonth[r.YearMonth]) byMonth[r.YearMonth] = { rev: 0, prof: 0 };
-        byMonth[r.YearMonth].rev += r.Revenue_USD_M;
-        byMonth[r.YearMonth].prof += r.Profit_USD_M;
+    function updateMonthlyTrendPlot(rows) {
+      const map = {};
+      rows.forEach(r => {
+        if (!map[r.YearMonth]) map[r.YearMonth] = { rev: 0, prof: 0 };
+        map[r.YearMonth].rev += r.Revenue_USD_M;
+        map[r.YearMonth].prof += r.Profit_USD_M;
       });
-      const months = Object.keys(byMonth).sort();
-      const revs = months.map(m => Number(byMonth[m].rev.toFixed(1)));
-      const margins = months.map(m => Number(((byMonth[m].prof / byMonth[m].rev) * 100).toFixed(1)));
+
+      const months = Object.keys(map).sort();
+      const revs = months.map(m => Number(map[m].rev.toFixed(1)));
+      const margins = months.map(m => Number(((map[m].prof / map[m].rev) * 100).toFixed(1)));
 
       const traces = [
         {
@@ -714,52 +637,52 @@
           y: revs,
           name: 'Revenue ($M)',
           type: 'bar',
-          marker: { color: '#2563EB', opacity: 0.88, line: { color: '#60A5FA', width: 1 } },
+          marker: { color: '#2563EB', opacity: 0.85 },
           hovertemplate: '<b>%{x}</b><br>Revenue: $%{y:.1f}M<extra></extra>'
         },
         {
           x: months,
           y: margins,
-          name: 'Margin %',
+          name: 'Margin (%)',
           type: 'scatter',
           mode: 'lines+markers',
           yaxis: 'y2',
-          line: { color: '#10B981', width: 3 },
-          marker: { size: 7, color: '#34D399' },
-          hovertemplate: '<b>%{x}</b><br>Operating Margin: %{y:.1f}%<extra></extra>'
+          line: { color: '#0F766E', width: 2.4 },
+          marker: { size: 6, color: '#0F766E' },
+          hovertemplate: '<b>%{x}</b><br>Margin: %{y:.1f}%<extra></extra>'
         }
       ];
 
       const layout = {
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
-        font: { family: 'Inter, sans-serif', color: '#CBD5E1', size: 11 },
+        paper_bgcolor: '#FFFFFF',
+        plot_bgcolor: '#FFFFFF',
+        font: { family: 'Inter, sans-serif', color: '#374151', size: 11 },
         hovermode: 'x unified',
-        margin: { l: 48, r: 48, t: 18, b: 42 },
-        legend: { orientation: 'h', y: 1.12, x: 1, xanchor: 'right' },
-        xaxis: { gridcolor: 'rgba(148,163,184,0.1)', tickangle: -35 },
-        yaxis: { title: 'Revenue ($M)', gridcolor: 'rgba(148,163,184,0.12)', zeroline: false },
+        margin: { l: 46, r: 46, t: 14, b: 40 },
+        legend: { orientation: 'h', y: 1.12, x: 1, xanchor: 'right', font: { size: 11 } },
+        xaxis: { gridcolor: '#F3F4F6', linecolor: '#E5E7EB', tickangle: -35 },
+        yaxis: { title: 'Revenue ($M)', gridcolor: '#F3F4F6', linecolor: '#E5E7EB', zeroline: false },
         yaxis2: {
-          title: 'Margin %',
+          title: 'Margin (%)',
           overlaying: 'y',
           side: 'right',
-          gridcolor: 'rgba(0,0,0,0)',
+          showgrid: false,
           range: [Math.max(0, Math.min(...margins) - 4), Math.max(...margins) + 4]
         }
       };
 
-      Plotly.react('chart-dual-trend', traces, layout, PLOTLY_CONFIG);
+      Plotly.react('plot-monthly-trend', traces, layout, PLOTLY_CFG);
     }
 
-    function renderProductBarChart(filtered) {
-      const byProd = {};
-      filtered.forEach(r => {
-        if (!byProd[r.Product_Line]) byProd[r.Product_Line] = { rev: 0, prof: 0 };
-        byProd[r.Product_Line].rev += r.Revenue_USD_M;
-        byProd[r.Product_Line].prof += r.Profit_USD_M;
+    function updateProductBarPlot(rows) {
+      const map = {};
+      rows.forEach(r => {
+        if (!map[r.Product_Line]) map[r.Product_Line] = { rev: 0, prof: 0 };
+        map[r.Product_Line].rev += r.Revenue_USD_M;
+        map[r.Product_Line].prof += r.Profit_USD_M;
       });
 
-      const items = Object.entries(byProd)
+      const list = Object.entries(map)
         .map(([name, v]) => ({
           name,
           rev: Number(v.rev.toFixed(1)),
@@ -768,147 +691,142 @@
         .sort((a, b) => a.rev - b.rev);
 
       const trace = [{
-        x: items.map(i => i.rev),
-        y: items.map(i => i.name.replace(' & ', ' &\n')),
+        x: list.map(d => d.rev),
+        y: list.map(d => d.name),
         type: 'bar',
         orientation: 'h',
-        text: items.map(i => `$${i.rev.toFixed(0)}M (${i.margin}%)`),
+        text: list.map(d => `$${d.rev.toFixed(0)}M (${d.margin}%)`),
         textposition: 'outside',
         cliponaxis: false,
         marker: {
-          color: items.map(i => i.margin),
-          colorscale: [[0, '#3B82F6'], [0.5, '#06B6D4'], [1, '#10B981']],
-          colorbar: { title: 'Margin %', thickness: 10, len: 0.75, tickfont: { size: 10 } }
+          color: list.map(d => d.margin),
+          colorscale: [[0, '#93C5FD'], [0.5, '#2563EB'], [1, '#0F766E']],
+          colorbar: { title: 'Margin %', thickness: 9, len: 0.72, tickfont: { size: 10 } }
         },
-        customdata: items.map(i => i.margin),
-        hovertemplate: '<b>%{y}</b><br>Revenue: $%{x:.1f}M<br>Operating Margin: %{customdata:.1f}%<extra></extra>'
+        customdata: list.map(d => d.margin),
+        hovertemplate: '<b>%{y}</b><br>Revenue: $%{x:.1f}M<br>Margin: %{customdata:.1f}%<extra></extra>'
       }];
 
-      const maxX = Math.max(...items.map(i => i.rev)) * 1.32;
+      const xMax = Math.max(...list.map(d => d.rev)) * 1.34;
       const layout = {
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
-        font: { family: 'Inter, sans-serif', color: '#CBD5E1', size: 11 },
-        margin: { l: 122, r: 24, t: 12, b: 36 },
-        xaxis: { title: 'Revenue ($M)', range: [0, maxX], gridcolor: 'rgba(148,163,184,0.12)', zeroline: false },
-        yaxis: { automargin: true }
+        paper_bgcolor: '#FFFFFF',
+        plot_bgcolor: '#FFFFFF',
+        font: { family: 'Inter, sans-serif', color: '#374151', size: 11 },
+        margin: { l: 132, r: 20, t: 10, b: 36 },
+        xaxis: { title: 'Revenue ($M)', range: [0, xMax], gridcolor: '#F3F4F6', linecolor: '#E5E7EB', zeroline: false },
+        yaxis: { automargin: true, tickfont: { size: 11 } }
       };
 
-      Plotly.react('chart-product-bar', trace, layout, PLOTLY_CONFIG);
+      Plotly.react('plot-product-bar', trace, layout, PLOTLY_CFG);
     }
 
-    function renderRoasScatterChart(filtered) {
-      const traces = [];
-      const activeProducts = [...new Set(filtered.map(r => r.Product_Line))];
-
-      activeProducts.forEach(prod => {
-        const rows = filtered.filter(r => r.Product_Line === prod);
-        traces.push({
-          x: rows.map(r => r.Marketing_Spend_USD_M),
-          y: rows.map(r => r.Revenue_USD_M),
+    function updateRoasScatterPlot(rows) {
+      const products = [...new Set(rows.map(r => r.Product_Line))];
+      const traces = products.map(prod => {
+        const subset = rows.filter(r => r.Product_Line === prod);
+        return {
+          x: subset.map(r => r.Marketing_Spend_USD_M),
+          y: subset.map(r => r.Revenue_USD_M),
           name: prod,
           mode: 'markers',
           type: 'scatter',
           marker: {
-            size: rows.map(r => Math.max(10, Math.sqrt(r.Profit_USD_M) * 2.4)),
-            color: PRODUCT_COLORS[prod] || '#60A5FA',
-            opacity: 0.85,
-            line: { color: '#070D1F', width: 1.2 }
+            size: subset.map(r => Math.max(9, Math.sqrt(r.Profit_USD_M) * 2.1)),
+            color: PRODUCT_PALETTE[prod] || '#2563EB',
+            opacity: 0.82,
+            line: { color: '#FFFFFF', width: 1 }
           },
-          customdata: rows.map(r => [r.Region, r.YearMonth, r.Profit_USD_M, r.ROAS]),
+          customdata: subset.map(r => [r.Region, r.YearMonth, r.Channel, r.Profit_USD_M, r.ROAS]),
           hovertemplate:
-            '<b>%{customdata[0]}</b> (%{customdata[1]})<br>' +
-            'Ad Spend: $%{x:.1f}M<br>' +
+            '<b>%{customdata[0]}</b> — %{customdata[1]}<br>' +
+            'Channel: %{customdata[2]}<br>' +
+            'Marketing Spend: $%{x:.1f}M<br>' +
             'Revenue: $%{y:.1f}M<br>' +
-            'Net Profit: $%{customdata[2]:.1f}M<br>' +
-            'ROAS: <b>%{customdata[3]:.2f}x</b><extra></extra>'
-        });
+            'Profit: $%{customdata[3]:.1f}M (ROAS %{customdata[4]:.2f}x)<extra></extra>'
+        };
       });
 
-      const ols = computeOLS(
-        filtered.map(r => r.Marketing_Spend_USD_M),
-        filtered.map(r => r.Revenue_USD_M)
+      const ols = fitOLS(
+        rows.map(r => r.Marketing_Spend_USD_M),
+        rows.map(r => r.Revenue_USD_M)
       );
 
+      const r2Badge = document.getElementById('ols-r2-label');
       if (ols) {
-        document.getElementById('ols-badge').textContent = `OLS R² = ${ols.r2.toFixed(2)}`;
+        r2Badge.textContent = `OLS R² = ${ols.r2.toFixed(2)}`;
         traces.push({
           x: ols.x,
           y: ols.y,
           name: `OLS Trend (R²=${ols.r2.toFixed(2)})`,
           mode: 'lines',
           type: 'scatter',
-          line: { color: '#93C5FD', width: 2, dash: 'dash' },
+          line: { color: '#111827', width: 1.6, dash: 'dash' },
           hoverinfo: 'skip'
         });
       } else {
-        document.getElementById('ols-badge').textContent = 'Single Point';
+        r2Badge.textContent = 'R² = —';
       }
 
       const layout = {
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        plot_bgcolor: 'rgba(0,0,0,0)',
-        font: { family: 'Inter, sans-serif', color: '#CBD5E1', size: 11 },
-        margin: { l: 48, r: 16, t: 12, b: 42 },
-        legend: { orientation: 'h', y: -0.22, font: { size: 10 } },
-        xaxis: { title: 'Marketing Spend ($M)', gridcolor: 'rgba(148,163,184,0.12)', zeroline: false },
-        yaxis: { title: 'Revenue ($M)', gridcolor: 'rgba(148,163,184,0.12)', zeroline: false }
+        paper_bgcolor: '#FFFFFF',
+        plot_bgcolor: '#FFFFFF',
+        font: { family: 'Inter, sans-serif', color: '#374151', size: 11 },
+        margin: { l: 46, r: 16, t: 10, b: 44 },
+        legend: { orientation: 'h', y: -0.24, font: { size: 10.5 } },
+        xaxis: { title: 'Marketing Spend ($M)', gridcolor: '#F3F4F6', linecolor: '#E5E7EB', zeroline: false },
+        yaxis: { title: 'Revenue ($M)', gridcolor: '#F3F4F6', linecolor: '#E5E7EB', zeroline: false }
       };
 
-      Plotly.react('chart-roas-scatter', traces, layout, PLOTLY_CONFIG);
+      Plotly.react('plot-roas-scatter', traces, layout, PLOTLY_CFG);
     }
 
-    function renderSunburstChart(filtered) {
-      const ids = [];
-      const labels = [];
-      const parents = [];
-      const values = [];
-      const colors = [];
+    function updateSunburstPlot(rows) {
+      const ids = [], labels = [], parents = [], values = [], colors = [];
+      const regSums = {}, chanSums = {}, prodSums = {};
 
-      const regMap = {};
-      const chanMap = {};
-      const prodMap = {};
-
-      filtered.forEach(r => {
-        regMap[r.Region] = (regMap[r.Region] || 0) + r.Revenue_USD_M;
-        const cKey = `${r.Region}__${r.Channel}`;
-        chanMap[cKey] = (chanMap[cKey] || 0) + r.Revenue_USD_M;
-        const pKey = `${r.Region}__${r.Channel}__${r.Product_Line}`;
-        prodMap[pKey] = (prodMap[pKey] || 0) + r.Revenue_USD_M;
+      rows.forEach(r => {
+        regSums[r.Region] = (regSums[r.Region] || 0) + r.Revenue_USD_M;
+        const cId = `${r.Region} / ${r.Channel}`;
+        chanSums[cId] = (chanSums[cId] || 0) + r.Revenue_USD_M;
+        const pId = `${cId} / ${r.Product_Line}`;
+        prodSums[pId] = (prodSums[pId] || 0) + r.Revenue_USD_M;
       });
 
-      const regionPalette = {
+      const regColors = {
         "Asia-Pacific": "#2563EB",
-        "North America": "#06B6D4",
-        "Europe": "#8B5CF6",
-        "Middle East & Africa": "#10B981",
-        "Latin America": "#F59E0B"
+        "North America": "#0F766E",
+        "Europe": "#4F46E5",
+        "Middle East & Africa": "#0284C7",
+        "Latin America": "#64748B"
       };
 
-      Object.entries(regMap).forEach(([reg, val]) => {
+      Object.entries(regSums).forEach(([reg, v]) => {
         ids.push(reg);
         labels.push(reg);
         parents.push('');
-        values.push(Number(val.toFixed(1)));
-        colors.push(regionPalette[reg] || '#3B82F6');
+        values.push(Number(v.toFixed(1)));
+        colors.push(regColors[reg] || '#2563EB');
       });
 
-      Object.entries(chanMap).forEach(([key, val]) => {
-        const [reg, chan] = key.split('__');
-        ids.push(key);
+      Object.entries(chanSums).forEach(([cId, v]) => {
+        const [reg, chan] = cId.split(' / ');
+        ids.push(cId);
         labels.push(chan);
         parents.push(reg);
-        values.push(Number(val.toFixed(1)));
-        colors.push(regionPalette[reg] || '#3B82F6');
+        values.push(Number(v.toFixed(1)));
+        colors.push(regColors[reg] || '#2563EB');
       });
 
-      Object.entries(prodMap).forEach(([key, val]) => {
-        const [reg, chan, prod] = key.split('__');
-        ids.push(key);
+      Object.entries(prodSums).forEach(([pId, v]) => {
+        const parts = pId.split(' / ');
+        const reg = parts[0];
+        const chan = parts[1];
+        const prod = parts[2];
+        ids.push(pId);
         labels.push(prod);
-        parents.push(`${reg}__${chan}`);
-        values.push(Number(val.toFixed(1)));
-        colors.push(PRODUCT_COLORS[prod] || '#60A5FA');
+        parents.push(`${reg} / ${chan}`);
+        values.push(Number(v.toFixed(1)));
+        colors.push(PRODUCT_PALETTE[prod] || '#2563EB');
       });
 
       const trace = [{
@@ -918,139 +836,137 @@
         parents,
         values,
         branchvalues: 'total',
-        marker: { colors, line: { color: '#070D1F', width: 1.5 } },
+        marker: { colors, line: { color: '#FFFFFF', width: 1.5 } },
         textinfo: 'label+percent parent',
         insidetextorientation: 'radial',
         hovertemplate: '<b>%{label}</b><br>Revenue: $%{value:.1f}M<br>Share of Parent: %{percentParent:.1%}<extra></extra>'
       }];
 
       const layout = {
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        font: { family: 'Inter, sans-serif', color: '#F8FAFC', size: 11 },
-        margin: { l: 6, r: 6, t: 8, b: 8 }
+        paper_bgcolor: '#FFFFFF',
+        font: { family: 'Inter, sans-serif', color: '#111827', size: 11 },
+        margin: { l: 4, r: 4, t: 6, b: 6 }
       };
 
-      Plotly.react('chart-sunburst', trace, layout, PLOTLY_CONFIG);
+      Plotly.react('plot-sunburst', trace, layout, PLOTLY_CFG);
     }
 
-    function renderScorecardTable(filtered) {
-      const regGroups = {};
-      filtered.forEach(r => {
-        if (!regGroups[r.Region]) {
-          regGroups[r.Region] = { rev: 0, prof: 0, units: 0, csatSum: 0, count: 0, byMonth: {} };
+    function updateScorecard(rows) {
+      const grouped = {};
+      rows.forEach(r => {
+        if (!grouped[r.Region]) {
+          grouped[r.Region] = { rev: 0, prof: 0, units: 0, csatSum: 0, n: 0, months: {} };
         }
-        const g = regGroups[r.Region];
+        const g = grouped[r.Region];
         g.rev += r.Revenue_USD_M;
         g.prof += r.Profit_USD_M;
         g.units += r.Units_Sold;
         g.csatSum += r.Customer_Rating;
-        g.count += 1;
-        g.byMonth[r.YearMonth] = (g.byMonth[r.YearMonth] || 0) + r.Revenue_USD_M;
+        g.n += 1;
+        g.months[r.YearMonth] = (g.months[r.YearMonth] || 0) + r.Revenue_USD_M;
       });
 
-      const rows = Object.entries(regGroups)
+      const summary = Object.entries(grouped)
         .map(([region, g]) => {
-          const sortedMonths = Object.keys(g.byMonth).sort();
-          const sparkValues = sortedMonths.map(m => g.byMonth[m]);
+          const orderedMonths = Object.keys(g.months).sort();
           return {
             region,
             rev: g.rev,
             prof: g.prof,
             margin: (g.prof / g.rev) * 100,
             unitsM: g.units / 1_000_000,
-            csat: g.csatSum / g.count,
-            sparkValues
+            csat: g.csatSum / g.n,
+            series: orderedMonths.map(m => g.months[m])
           };
         })
         .sort((a, b) => b.rev - a.rev);
 
-      const maxRev = Math.max(...rows.map(r => r.rev));
-      const tbody = document.getElementById('scorecard-tbody');
+      const topRev = Math.max(...summary.map(x => x.rev));
+      const tbody = document.getElementById('scorecard-body');
 
-      tbody.innerHTML = rows.map(r => {
-        const pctWidth = Math.max(8, (r.rev / maxRev) * 100);
-        const csatColor = r.csat < 4.1 ? 'text-amber-400 font-bold' : r.csat >= 4.55 ? 'text-emerald-400 font-bold' : 'text-slate-200';
-        const sparkColor = r.csat < 4.1 ? '#F59E0B' : r.margin >= 28 ? '#10B981' : '#38BDF8';
+      tbody.innerHTML = summary.map(item => {
+        const barWidth = Math.max(6, (item.rev / topRev) * 100);
+        const csatClass = item.csat < 4.0 ? 'text-amber-700 font-semibold' : 'text-gray-800';
+        const lineColor = item.csat < 4.0 ? '#B45309' : '#2563EB';
 
         return `
-          <tr class="hover:bg-blue-900/20 transition">
-            <td class="px-4 py-3.5 font-bold text-white whitespace-nowrap">${r.region}</td>
-            <td class="px-4 py-3.5">
+          <tr class="hover:bg-gray-50/80">
+            <td class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap">${item.region}</td>
+            <td class="px-4 py-3">
               <div class="flex items-center gap-3">
-                <div class="h-2.5 w-28 sm:w-36 overflow-hidden rounded-full bg-slate-800">
-                  <div class="h-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-400" style="width:${pctWidth.toFixed(1)}%"></div>
+                <div class="h-2 w-24 sm:w-32 overflow-hidden rounded-full bg-gray-100">
+                  <div class="h-full rounded-full bg-blue-600" style="width:${barWidth.toFixed(1)}%"></div>
                 </div>
-                <span class="font-bold text-white tabular-nums">$${r.rev.toFixed(1)}M</span>
+                <span class="font-medium text-gray-900 tabular-nums">$${item.rev.toFixed(1)}M</span>
               </div>
             </td>
-            <td class="px-4 py-3.5 font-semibold text-emerald-300 tabular-nums">$${r.prof.toFixed(1)}M</td>
-            <td class="px-4 py-3.5 font-bold text-cyan-300 tabular-nums">${r.margin.toFixed(1)}%</td>
-            <td class="px-4 py-3.5 text-slate-300 tabular-nums">${r.unitsM.toFixed(2)}M</td>
-            <td class="px-4 py-3.5 ${csatColor} tabular-nums">⭐ ${r.csat.toFixed(2)}</td>
-            <td class="px-4 py-3.5">${buildSparklineSVG(r.sparkValues, sparkColor)}</td>
+            <td class="px-4 py-3 text-gray-800 tabular-nums">$${item.prof.toFixed(1)}M</td>
+            <td class="px-4 py-3 font-medium text-teal-800 tabular-nums">${item.margin.toFixed(1)}%</td>
+            <td class="px-4 py-3 text-gray-700 tabular-nums">${item.unitsM.toFixed(2)}M</td>
+            <td class="px-4 py-3 ${csatClass} tabular-nums">${item.csat.toFixed(2)}</td>
+            <td class="px-4 py-3">${renderSparkline(item.series, lineColor)}</td>
           </tr>
         `;
       }).join('');
     }
 
-    // =========================================================================
-    // 6. CSV DOWNLOAD & MODAL INTERACTIONS
-    // =========================================================================
-    function downloadFilteredCSV() {
-      const filtered = getFilteredData();
-      if (filtered.length === 0) {
-        showToast('⚠️', 'No rows selected to export');
+    
+    function exportFilteredCSV() {
+      const rows = getActiveRows();
+      if (rows.length === 0) {
+        showToast('No filtered rows available to export');
         return;
       }
-      const headers = Object.keys(filtered[0]);
-      const csvLines = [
-        headers.join(','),
-        ...filtered.map(row =>
-          headers.map(h => {
-            const val = row[h];
-            return typeof val === 'string' && val.includes(',') ? `"${val}"` : val;
-          }).join(',')
-        )
+      const cols = Object.keys(rows[0]);
+      const lines = [
+        cols.join(','),
+        ...rows.map(r => cols.map(c => {
+          const val = r[c];
+          return typeof val === 'string' && val.includes(',') ? `"${val}"` : val;
+        }).join(','))
       ];
-      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'samsung_sales_filtered_2025_2026.csv';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'samsung_sales_filtered.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('⬇️', `Exported ${filtered.length} filtered Samsung sales rows to CSV`);
+      showToast(`Exported ${rows.length} rows to samsung_sales_filtered.csv`);
     }
 
-    function toggleReadmeModal(open) {
-      const modal = document.getElementById('readme-modal');
+    function toggleNotesDrawer(open) {
+      const drawer = document.getElementById('notes-drawer');
+      const panel = document.getElementById('notes-drawer-panel');
       if (open) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        drawer.classList.remove('hidden');
+        requestAnimationFrame(() => panel.classList.remove('translate-x-full'));
       } else {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        panel.classList.add('translate-x-full');
+        setTimeout(() => drawer.classList.add('hidden'), 200);
       }
     }
 
-    let toastTimer = null;
-    function showToast(icon, message) {
-      const banner = document.getElementById('toast-banner');
-      document.getElementById('toast-icon').textContent = icon;
-      document.getElementById('toast-text').textContent = message;
-      banner.classList.remove('hidden');
-      banner.classList.add('flex');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        banner.classList.add('hidden');
-        banner.classList.remove('flex');
-      }, 2800);
+    let toastTimeout = null;
+    function showToast(text) {
+      const el = document.getElementById('status-toast');
+      document.getElementById('status-toast-msg').textContent = text;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2400);
     }
 
-    // Initialize Dashboard on Load
-    window.addEventListener('DOMContentLoaded', updateDashboard);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') toggleNotesDrawer(false);
+    });
+
+    window.addEventListener('DOMContentLoaded', refreshAll);
   </script>
 </body>
 </html>
